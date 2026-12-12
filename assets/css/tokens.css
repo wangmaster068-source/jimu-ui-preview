@@ -1,0 +1,56 @@
+/* ============================================================
+   积木 UI · 设计令牌
+   主基调：浅蓝 + 白。仅一个强调色，其余靠明度/描边区分层级。
+   ============================================================ */
+:root {
+  /* 蓝色阶梯 */
+  --blue-25:  #F8FBFF;
+  --blue-50:  #F1F7FF;
+  --blue-100: #E2EEFF;
+  --blue-200: #C9DFFB;
+  --blue-300: #9CC3F4;
+  --blue-400: #6AA2EC;
+  --blue-500: #2F7DF6;
+  --blue-600: #1A61D4;
+  --blue-700: #154CA6;
+
+  /* 墨色阶梯 */
+  --ink-900: #0E2038;
+  --ink-700: #2B4A6B;
+  --ink-500: #5D7896;
+  --ink-400: #879CB4;
+  --ink-300: #A9B9CC;
+
+  /* 表面与描边 */
+  --bg: #F5F9FE;
+  --surface: #FFFFFF;
+  --line: #DCE8F7;
+  --line-strong: #C3D7EF;
+
+  /* 分类色（同色系微差异，避免花哨） */
+  --cat-layout: #2F7DF6;
+  --cat-basic:  #4C9BEA;
+  --cat-form:   #5C7CFA;
+  --cat-group:  #7A8FE0;
+  --cat-style:  #3FA8A0;
+
+  /* 形状 */
+  --r-xs: 6px;
+  --r-s: 9px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-pill: 999px;
+
+  /* 投影：极轻，保持干净 */
+  --shadow-1: 0 1px 2px rgba(20, 58, 105, .05), 0 6px 16px rgba(20, 58, 105, .05);
+  --shadow-2: 0 12px 34px rgba(20, 58, 105, .12);
+  --ring: 0 0 0 3px rgba(47, 125, 246, .14);
+
+  /* 字体 */
+  --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
+
+  /* 动效 */
+  --ease: cubic-bezier(.4, .14, .3, 1);
+  --fast: .14s var(--ease);
+}

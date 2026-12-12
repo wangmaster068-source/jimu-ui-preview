@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-workspace="web-preview">
+<head>
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>积木 UI · 模块化界面构建台</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/studio.css">
+<link rel="stylesheet" href="assets/css/design-center.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- ===================== 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><i></i><i></i><i></i><i></i></span>
+      <div class="brand-text">
+        <strong>积木 UI</strong>
+        <span>网页试用版</span>
+      </div>
+    </div>
+
+    <div class="doc">
+      <input class="doc-title" id="docTitle" value="未命名页面" spellcheck="false" aria-label="页面名称">
+      <span class="save-flag" id="saveFlag" role="status">本机草稿</span>
+    </div>
+
+    <div class="tools">
+      <details class="file-menu"><summary class="btn">文件 ▾</summary><div class="file-items">
+        <button data-act="new">新建画布</button><button data-act="open">打开工程文件 <kbd>Ctrl+O</kbd></button>
+        <button data-act="save">保存到本机 <kbd>Ctrl+S</kbd></button><button data-act="copy">另存工程 JSON</button>
+        <button data-act="restore">恢复自动备份</button><button data-act="sample">载入示例</button><button id="localPreferences">本机设置</button>
+      </div></details>
+      <span class="divider-v"></span>
+      <button class="btn" data-act="undo" title="撤销 Ctrl+Z" aria-label="撤销">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M8 5.5L4 9l4 3.5"/><path d="M4 9h7.5a4.5 4.5 0 0 1 0 9H9"/>
+        </svg>撤销
+      </button>
+      <button class="btn" data-act="redo" title="重做 Ctrl+Y / Ctrl+Shift+Z" aria-label="重做">
+        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 5.5L16 9l-4 3.5"/><path d="M16 9H8.5a4.5 4.5 0 0 0 0 9H11"/>
+        </svg>重做
+      </button>
+      <span class="divider-v"></span>
+      <button class="btn" id="openMarket">模板广场</button>
+      <a class="btn btn-outline" href="./download.html" target="_blank" rel="noopener" style="text-decoration:none">下载桌面版</a>
+      <button class="btn btn-outline" data-act="preview">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M2.5 10S5.5 4.6 10 4.6 17.5 10 17.5 10 14.5 15.4 10 15.4 2.5 10 2.5 10z"/><circle cx="10" cy="10" r="2.5"/>
+        </svg>
+        预览
+      </button>
+      <button class="btn btn-primary" data-act="export">
+        <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 3v9M6.6 9L10 12.4 13.4 9"/><path d="M4 15.6h12"/>
+        </svg>
+        导出
+      </button>
+      <button type="button" class="account-avatar" id="accountAvatar" aria-label="本机设置" title="本机设置"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></button>
+    </div>
+  </header>
+
+  <!-- ===================== 工作区 ===================== -->
+  <nav class="workbar" aria-label="工作区布局">
+    <button class="panel-toggle" id="toggleLibrary" aria-controls="library" aria-expanded="true"><span aria-hidden="true">▤</span> 资源</button>
+    <div class="mode-switch" role="group" aria-label="工作视图">
+      <button data-mode="graph"><span class="layout-icon graph-icon" aria-hidden="true"></span>构图</button>
+      <button data-mode="split"><span class="layout-icon split-icon" aria-hidden="true"></span>双栏</button>
+      <button data-mode="board"><span class="layout-icon board-icon" aria-hidden="true"></span>图板</button>
+    </div>
+    <button class="panel-toggle" id="toggleInspector" aria-controls="inspector" aria-expanded="false"><span aria-hidden="true">☷</span> 属性</button>
+  </nav>
+  <div class="workspace">
+    <button class="panel-shade" hidden aria-label="收起侧栏"></button>
+
+    <!-- 模块库 -->
+    <aside class="library" id="library" aria-label="资源面板">
+      <div class="panel-head">
+        <div class="source-switch" aria-label="资源类型">
+          <button data-source="open" aria-pressed="false">开源库</button>
+          <button data-source="library" aria-pressed="true">模块库</button>
+          <button data-source="background">背景</button>
+          <button data-source="layers" aria-pressed="false">页面图层</button>
+        </div>
+        <span class="panel-count" id="libCount"></span>
+      </div>
+      <div class="lib-search">
+        <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.4 3.4"/>
+        </svg>
+        <input id="libSearch" type="text" placeholder="搜索模块…" aria-label="搜索模块">
+        <input id="layerSearch" type="search" placeholder="搜索图层名称或内容…" aria-label="搜索图层" hidden>
+      </div>
+      <section id="bgPanel" hidden><h2>画板背景</h2><label>图片或视频 · 最大 6 MiB<input id="bgFile" type="file" accept="image/png,image/jpeg,image/gif,image/webp,image/avif,video/mp4,video/webm"></label><p data-bg-name></p><label>显示方式<select id="bgFit"><option value="cover">铺满</option><option value="contain">完整显示</option></select></label><label>背景动效<select id="bgEffect"><option value="none">静止</option><option value="drift">缓慢平移</option><option value="pulse">呼吸缩放</option><option value="wash">渐变流光</option></select></label><label>动画周期（秒）<input type="number" min="2" max="90" value="12" id="bgDuration"></label><button id="bgRemove" type="button">清除背景</button></section><section id="openPanel" aria-label="开源组件精选" hidden><h2>开源组件精选</h2><div class="studio-links"><button class="studio-link" data-open-studio="asset">开源装饰素材</button><button class="studio-link" data-open-studio="motion">开源动效</button><button class="studio-link" data-open-studio="emoji">Emoji 全集</button></div><div id="openShelf"></div><a href="resources.html">浏览 31 个项目与许可</a></section>
+      <div class="lib-scroll" id="libraryScroll"></div>
+      <div class="layer-scroll" id="layerList" aria-label="页面图层" hidden></div>
+    </aside>
+
+    <!-- 舞台：构图（左）与图板（右）并行 -->
+    <main class="stage">
+      <div class="stage-main">
+
+        <section aria-label="页面构图" class="pane pane-graph" id="paneGraph">
+          <div class="pane-tag">页面构图</div>
+          <div class="canvas-wrap" id="canvasWrap">
+          <div class="canvas" id="canvas">
+            <div class="world" id="world">
+              <svg class="edges" id="edges"></svg>
+              <div id="nodes"></div>
+            </div>
+          </div>
+
+          <div class="canvas-hud">
+            <button class="hud-btn" data-hud="out" title="缩小" aria-label="缩小">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10h10"/></svg>
+            </button>
+            <span class="hud-zoom" id="hudZoom">100%</span>
+            <button class="hud-btn" data-hud="in" title="放大" aria-label="放大">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 10h10M10 5v10"/></svg>
+            </button>
+            <span class="hud-sep"></span>
+            <button class="hud-btn" data-hud="fit" title="适配视图" aria-label="适配视图">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3.5 7V4.5H6M14 4.5h2.5V7M16.5 13v2.5H14M6 15.5H3.5V13"/>
+              </svg>
+            </button>
+            <button class="hud-btn" data-hud="reset" title="回到 100%" aria-label="回到 100%">
+              <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8.5a6 6 0 1 1 .6 4"/><path d="M4 5v4h4"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="empty-hint" id="emptyHint" hidden>
+            <div class="empty-card">
+              <div class="glyph">
+                <svg viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/>
+                  <rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>
+                </svg>
+              </div>
+              <h3>添加第一块积木</h3>
+              <p>先放「页面」，再拖入「区块」「卡片」，<br>用连线把层级接起来。</p>
+              <button class="btn btn-primary" data-act="sample">载入示例</button>
+            </div>
+          </div>
+          </div>
+        </section>
+
+        <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" title="拖动调整左右宽度">
+          <span class="splitter-grip"></span>
+        </div>
+
+        <!-- 图板：具象化设计稿 / 元素图样 -->
+        <section class="pane pane-board" id="paneBoard">
+          <section class="board" id="board">
+            <div class="board-bar">
+              <div class="seg" id="boardTabs">
+                <button data-board="design" class="on">我的设计</button>
+                <button data-board="spec">元素图样</button>
+              </div>
+              <div class="seg" id="boardDevice">
+                <button data-bdevice="1440" class="on">桌面</button>
+                <button data-bdevice="768">平板</button>
+                <button data-bdevice="390">手机</button>
+              </div>
+              <span class="board-zoom" id="boardZoom">100%</span>
+              <button class="btn btn-sm btn-outline board-opt" id="boardFit">适配</button>
+              <button class="btn btn-sm btn-primary" id="boardExport" title="把当前图板导出为 PNG">导出</button>
+            </div>
+            <div class="spec-tools" id="specTools" hidden>
+              <label>图样筛选 <select id="specFilter">
+                <option value="all">全部模块</option><option value="open">开源组件精选</option><option value="imported">本次导入 · 1000 项</option><option value="recent">工作台精选</option>
+                <option value="motion">动效</option><option value="emoji">Emoji</option>
+              </select></label>
+              <div id="specPager"><button type="button" id="specPrev" aria-label="上一页图样">上一页</button> <span id="specPage" aria-live="polite"></span> <button type="button" id="specNext" aria-label="下一页图样">下一页</button></div>
+              <a href="resources.html" target="_blank" rel="noopener">31 个开源资源</a>
+            </div>
+            <div class="board-scroll" id="boardScroll">
+              <div class="board-paper" id="boardPaper">
+                <div class="board-guides" id="boardGuides" aria-hidden="true">
+                  <i class="guide-x" hidden></i><i class="guide-y" hidden></i><i class="guide-point" hidden></i>
+                </div>
+                <div class="board-scale" id="boardScale">
+                  <div class="board-host" id="boardHost"></div>
+                </div>
+              </div>
+            </div>
+            <div class="board-hint"><label><input id="adaptiveInsert" type="checkbox"> 新模块自适应</label><label><input type="checkbox" id="centerGuides" checked> 中心线</label><label title="按住 Ctrl 暂停吸附"><input type="checkbox" id="snapGuides" checked> 智能吸附</label><span>按住 Ctrl 自由移动</span></div>
+          </section>
+        </section>
+
+        <!-- 实时预览 -->
+        <aside class="preview" id="preview" hidden>
+          <div class="preview-head">
+            <span class="ttl">实时预览</span>
+            <span class="live">LIVE</span>
+            <div class="seg" style="margin-left:auto">
+              <button data-device="desk" class="on">桌面</button>
+              <button data-device="tablet">平板</button>
+              <button data-device="phone">手机</button>
+            </div>
+            <button class="btn btn-icon btn-sm" data-act="closePreview" title="关闭预览" aria-label="关闭预览">
+              <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+            </button>
+          </div>
+          <div class="preview-stage">
+            <div class="preview-frame" id="previewStage">
+              <iframe id="previewFrame" title="页面预览"></iframe>
+            </div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- 同级副界面 -->
+      <section class="subface" id="subface" hidden></section>
+<aside class="studio-drawer" id="studioDrawer" aria-labelledby="studioTitle" hidden><header><h2 id="studioTitle"></h2><button id="studioClose" aria-label="关闭画布工具">关闭</button></header><div id="studioContent"></div></aside>
+    </main>
+    <nav id="studioRail" class="studio-rail" aria-label="画布工具"></nav>
+
+    <!-- 检查器 -->
+    <aside class="inspector" id="inspector"></aside>
+  </div>
+
+  <!-- ===================== 状态栏 ===================== -->
+  <footer class="statusbar">
+    <div class="left">
+      <span>节点 <b id="statusNodes">0</b></span>
+      <span>连线 <b id="statusEdges">0</b></span>
+      <span>·</span>
+      <span>○ 结构连接</span>
+      <span>▢ 样式令牌</span>
+    </div>
+    <div class="right">
+      <span>滚轮缩放 · 空白拖动平移 · 双击节点看底层功能</span>
+      <span><kbd>Delete</kbd> 删除选中</span>
+    </div>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 导出面板 -->
+<div class="modal" id="exportModal" hidden>
+  <div class="modal-mask" data-exp-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="导出">
+    <div class="modal-head">
+      <div>
+        <h3>导出</h3>
+        <p>一份设计，九种格式 · 点卡片直接下载</p>
+      </div>
+      <button class="btn btn-icon btn-outline" data-exp-close aria-label="关闭">
+        <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
+      </button>
+    </div>
+    <div class="modal-opts">
+      <div class="opt">
+        <span>图像倍率</span>
+        <div class="seg" id="expScale">
+          <button data-scale="1" class="on">1x</button>
+          <button data-scale="2">2x</button>
+        </div>
+      </div>
+      <div class="opt">
+        <span>页面底色</span>
+        <div class="seg" id="expBg">
+          <button data-bg="theme" class="on">跟随页面</button>
+          <button data-bg="white">纯白</button>
+          <button data-bg="none">去掉底色</button>
+        </div>
+      </div>
+      <span class="opt-tip">倍率与底色只影响图像格式</span>
+    </div>
+    <div class="export-grid" id="exportGrid"></div>
+    <div class="modal-foot">
+      <span>PNG / JPG 为位图，SVG 为可编辑矢量；PDF 走系统打印（可选文字）</span>
+      <button class="btn btn-sm btn-outline" id="expImport">打开工程 JSON / 交付 ZIP</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/modules.js"></script>
+<script src="assets/js/open-source-assets.js"></script>
+<script src="assets/js/open-source-components.js"></script>
+<script src="assets/js/galaxy-data.js"></script>
+<script src="assets/js/galaxy-components.js"></script>
+<script src="assets/js/studio-sources.js"></script>
+<script src="assets/js/studio-emoji.js"></script>
+<script src="assets/js/studio-fonts.js"></script>
+<script src="assets/js/studio-model.js"></script>
+<script src="assets/js/studio-layout.js"></script>
+<script src="assets/js/studio-media.js"></script>
+<script src="assets/js/motion-data.js"></script>
+<script src="assets/js/studio-motion.js"></script>
+<script src="assets/js/render.js"></script>
+<script src="assets/js/samples.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/canvas.js"></script>
+<script src="assets/js/panels.js"></script>
+<script src="assets/js/menu.js"></script>
+<script src="assets/js/export.js"></script>
+<script src="assets/js/board.js"></script>
+<script src="assets/js/workspace.js"></script>
+<script src="assets/js/wheel-pages.js"></script>
+<script src="assets/js/open-shelf.js"></script>
+<script src="assets/js/studio-tools.js"></script>
+<dialog id="localSettings" aria-labelledby="settingsTitle">
+  <form>
+    <h2 id="settingsTitle">本机设置</h2>
+    <label>昵称<input name="nickname" maxlength="24" placeholder="我" autocomplete="off"></label>
+    <label>头像颜色<select name="accent"><option value="ink">墨蓝</option><option value="mint">松绿</option><option value="violet">紫罗兰</option></select></label>
+    <label>启动视图<select name="layout"><option value="">记住上次视图</option><option value="graph">构图</option><option value="split">双栏</option><option value="board">图板</option></select></label>
+    <label>画布交互帧率<select name="fps">
+      <option value="0">跟随屏幕刷新率</option>
+      <option value="240">最高 240 FPS</option>
+      <option value="165">最高 165 FPS</option>
+      <option value="144">最高 144 FPS</option>
+      <option value="120">最高 120 FPS</option>
+      <option value="60">最高 60 FPS</option>
+    </select></label>
+    <p>帧率设置适用于构图和图板的拖动、缩放。实际流畅度取决于屏幕刷新率和工程复杂度。</p>
+    <p>草稿和偏好保存在当前 Windows 用户目录。跨电脑使用时，请在「文件」中另存工程 JSON。</p>
+    <output role="status"></output>
+    <footer><button class="btn" type="button" id="closeSettings">取消</button><button class="btn btn-primary" type="submit">保存设置</button></footer>
+  </form>
+</dialog>
+<script src="assets/js/local.js"></script>
+<script src="assets/js/templates.js"></script>
+
+<script src="assets/js/design-center.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+

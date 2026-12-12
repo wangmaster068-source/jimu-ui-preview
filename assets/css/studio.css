@@ -1,0 +1,22 @@
+.studio-rail{display:flex;flex:0 0 54px;flex-direction:column;gap:4px;padding:8px 3px;background:#f7f9fc;border-left:1px solid #d5dfec;overflow-y:auto;z-index:2}
+.studio-rail button{display:grid;place-content:center;justify-items:center;gap:1px;min-height:48px;border:0;border-radius:7px;background:transparent;color:#384962;font:500 11px/1.4 system-ui;cursor:pointer}
+.studio-rail button span{font:600 20px/1.2 system-ui}.studio-rail button:hover,.studio-rail [aria-pressed=true]{background:#e1e9ff;color:#2c4792}
+.studio-drawer{position:absolute;right:0;top:0;bottom:0;width:min(310px,100%);z-index:16;background:#fff;border-inline:1px solid #cbd5e1;box-shadow:-8px 0 28px #1d33451c;display:flex;flex-direction:column;color:#263750}
+.studio-drawer[hidden],#bgPanel[hidden]{display:none}.studio-drawer>header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #dce2ed;padding:12px 14px}.studio-drawer h2,#bgPanel h2{font-size:16px;margin:0}.studio-drawer button,#bgPanel button,.studio-link{font:inherit;background:white;color:#263750;border:1px solid #c6d1e0;border-radius:6px;padding:6px 9px;cursor:pointer}.studio-drawer button:hover,#bgPanel button:hover,.studio-link:hover{background:#edf2ff}.studio-drawer button:disabled{opacity:.45}.studio-drawer button.studio-primary{background:#304a84;color:white}
+#studioContent,#bgPanel{padding:12px;overflow:auto;font:13px/1.5 system-ui}#studioContent>button{margin:4px 4px 4px 0}#studioContent label,#bgPanel label{display:grid;gap:4px;margin:8px 0}.studio-drawer input:not([type=checkbox]),.studio-drawer select,.studio-drawer textarea,#bgPanel select,#bgPanel input{width:100%;min-width:0;max-width:100%}.studio-drawer input:not([type=checkbox]),.studio-drawer textarea,.studio-drawer select,#bgPanel select{font:inherit;color:inherit;border:1px solid #bbc9d9;padding:6px;border-radius:5px}.studio-drawer .studio-check{display:flex;align-items:center;gap:5px}.studio-find{display:grid;gap:7px}.studio-count,.studio-note{font-size:12px;color:#53667e;margin:9px 0}.studio-cards,.studio-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.studio-item{min-width:0;text-align:center}.studio-item button,.studio-presets button{width:100%;display:grid;justify-items:center;align-content:center;gap:4px;overflow:hidden}.studio-item svg{width:30px;height:30px}.studio-item span,.studio-presets span{font-size:11px;overflow-wrap:anywhere}.studio-item a{font-size:10px;display:block;overflow-wrap:anywhere;color:#425f89}.studio-cards.emoji{grid-template-columns:repeat(6,minmax(0,1fr))}.emoji .studio-item button{font-size:20px;height:35px;padding:1px}.studio-pager{display:flex;align-items:center;justify-content:space-between;margin-top:10px}.studio-example{border:1px solid #d4dfed;border-radius:8px;padding:12px;display:grid;justify-items:center;margin:8px 0;overflow:hidden}#studioDraw{width:100%;aspect-ratio:11/8;background:#f4f6fa;border:1px solid #c7d4df;touch-action:none}.studio-link{margin:4px 0}.stage{position:relative}.studio-links{display:flex;gap:4px;flex-wrap:wrap;padding:5px 0}.studio-links button{font-size:12px}
+@media(max-width:680px){.studio-rail{flex-basis:36px;padding:4px 1px}.studio-rail button{font-size:9px;min-height:40px}.studio-rail button span{font-size:17px}.studio-drawer{width:min(295px,100%)}}
+
+.jm-target,.jm-credits{font:12px/1.6 system-ui;color:#53667e}
+.jm-credits a{color:#2c51a1}
+.jm-stage{display:flex;align-items:center;gap:8px;padding:10px 6px;background:#f3f6fc;border-radius:10px;overflow:hidden;margin:8px 0}
+.jm-stage>div{width:70px;display:grid;place-items:center;height:48px;overflow:hidden}
+.jm-stage strong{flex:1;font-size:13px}
+.jm-line,.jm-actions{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.jm-line>*{flex:1;min-width:0}
+.jm-tools .jm-line label{display:grid;gap:4px;font-size:12px;margin:0}
+.jm-actions button{flex:auto;font-size:12px;padding:7px 3px}
+#jmApply:not(:disabled){background:#305bd4;color:white}
+.jm-tools button:disabled{opacity:.48;cursor:default}
+.jm-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.jm-tools .jm-tile{padding:10px 2px;font-size:11px;line-height:1.35;min-height:81px}
+.jm-tools .jm-tile[aria-pressed=true]{background:#eaf0ff;border-color:#466bda;color:#1946a5}
