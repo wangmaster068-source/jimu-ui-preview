@@ -1,1 +1,1 @@
-3d0cf958cb37adc59653069b4c619175c81d1b5d51043831542beceb88f33ea7  JimuUI-Local-Setup.exe
+99bd10ce50bee5d04f2480a310278d9a37072d18541e5cff043cb4dfdae701e4  JimuUI-Local-Setup.exe
