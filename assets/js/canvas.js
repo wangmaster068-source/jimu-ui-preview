@@ -10,7 +10,7 @@
 
   const UI = root.UI;
   const SHORT = { layout: '布局', basic: '元素', form: '表单', group: '组合', motion: '动效', style: '样式' };
-  const MIN_K = 0.32;
+  const MIN_K = 0.12;
   const MAX_K = 1.8;
 
   let wrap, canvas, world, layer, svgLayer, hudZoom;
@@ -70,6 +70,9 @@
     if (!def) return '';
     const cat = UI.catOf(n.type);
     const chips = (def.chips(n.params || {}) || []).filter(Boolean).slice(0, 3);
+    // 缩略图只显示实际内容摘要，图形端口的几何位置始终一致。
+    const p = n.params || {};
+    const summary = p.title || p.text || p.brand || p.label || chips[0] || SHORT[def.cat] || '';
     const ins = def.ports.in;
     const outs = def.ports.out;
     const rows = Math.max(ins.length, outs.length);
@@ -77,6 +80,9 @@
 
     return '<div class="node cat-' + def.cat + (root.Store.isSelected(n.id) ? ' selected' : '') + '"' +
       ' data-id="' + n.id + '" style="left:' + n.x + 'px;top:' + n.y + 'px;--node-accent:' + cat.color + '">' +
+      '<div class="node-summary" title="' + UI.esc(def.label + ' · ' + summary) + '">' +
+        '<div>' + UI.icon(def.icon, 32) + '<strong>' + UI.esc(def.label) + '</strong></div>' +
+        '<span>' + UI.esc(summary) + '</span></div>' +
       '<div class="node-head">' +
       '<span class="n-ico">' + UI.icon(def.icon, 15) + '</span>' +
       '<span class="node-title">' + UI.esc(def.label) + '</span>' +
@@ -120,6 +126,9 @@
     const x = Math.round(v.x * ratio) / ratio;
     const y = Math.round(v.y * ratio) / ratio;
     world.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + v.k + ')';
+    // 只有跨过缩放阈值才改变节点的显示密度，不重建 DOM。
+    const level = v.k < .30 ? 'map' : v.k < .48 ? 'small' : v.k < .76 ? 'medium' : 'full';
+    if (world.dataset.detail !== level) world.dataset.detail = level;
     const label = Math.round(v.k * 100) + '%';
     if (hudZoom && hudZoom.textContent !== label) hudZoom.textContent = label;
   }
@@ -195,6 +204,7 @@
 
     if (drag.mode === 'pan') {
       const v = root.Store.state.view;
+      v.fitted = false;
       v.x = drag.vx + (e.clientX - drag.sx);
       v.y = drag.vy + (e.clientY - drag.sy);
       applyView();
@@ -305,6 +315,7 @@
     const k2 = clamp(v.k * Math.exp(-e.deltaY * 0.0016), MIN_K, MAX_K);
     const wx = (mx - v.x) / v.k;
     const wy = (my - v.y) / v.k;
+    v.fitted = false;
     v.k = k2;
     v.x = mx - wx * k2;
     v.y = my - wy * k2;
@@ -321,6 +332,7 @@
     const k2 = clamp(v.k * factor, MIN_K, MAX_K);
     const wx = (mx - v.x) / v.k;
     const wy = (my - v.y) / v.k;
+    v.fitted = false;
     v.k = k2;
     v.x = mx - wx * k2;
     v.y = my - wy * k2;
@@ -328,7 +340,7 @@
     root.Store.save();
   }
 
-  function fitView() {
+  function fitView(resizing = false) {
     const st = root.Store.state;
     const r = canvas.getBoundingClientRect();
     pendingFit = !r.width;
@@ -339,8 +351,9 @@
       return;
     }
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const elements = new Map(Array.from(layer.children, el => [el.dataset.id, el]));
     st.nodes.forEach(n => {
-      const el = layer.querySelector('.node[data-id="' + n.id + '"]');
+      const el = elements.get(n.id);
       const w = el ? el.offsetWidth : 212;
       const h = el ? el.offsetHeight : 110;
       minX = Math.min(minX, n.x);
@@ -348,16 +361,20 @@
       maxX = Math.max(maxX, n.x + w);
       maxY = Math.max(maxY, n.y + h);
     });
-    const pad = 56;
+    const pad = clamp(r.width * .055, 14, 46);
     const w = Math.max(1, maxX - minX);
     const h = Math.max(1, maxY - minY);
-    const k = clamp(Math.min((r.width - pad * 2) / w, (r.height - pad * 2) / h), MIN_K, 1.05);
+    const freeHeight = Math.max(1, r.height - 64);
+    const k = clamp(Math.min((r.width - pad * 2) / w, (freeHeight - pad * 2) / h), MIN_K, 1.05);
+    st.view.fitted = true;
     st.view.k = k;
     st.view.x = (r.width - w * k) / 2 - minX * k;
-    st.view.y = (r.height - h * k) / 2 - minY * k;
+    st.view.y = (freeHeight - h * k) / 2 - minY * k + 12;
+    const previousDetail = world.dataset.detail;
     applyView();
-    drawEdges();
-    root.Store.save();
+    // 连线和节点共用坐标系，连续拖动分隔线时不用逐帧创建 SVG 路径。
+    if (!resizing || previousDetail !== world.dataset.detail) drawEdges();
+    if (!resizing) root.Store.save();
   }
 
   function centerOn(nodeId) {
@@ -366,6 +383,7 @@
     root.Workspace.revealGraph();
     const r = canvas.getBoundingClientRect();
     const v = root.Store.state.view;
+    v.fitted = false;
     v.k = Math.max(v.k, 0.9);
     v.x = r.width / 2 - (n.x + 106) * v.k;
     v.y = r.height / 2 - (n.y + 60) * v.k;
@@ -493,6 +511,11 @@
       bind();
       render();
 
+      // 切换视图、调整分隔线和开合侧栏时，只有适配模式重新取景。
+      new ResizeObserver(() => {
+        if (canvas.clientWidth && root.Store.state.view.fitted && !drag) fitView(true);
+      }).observe(canvas);
+
       // 选中状态只改类名，避免整块重绘导致连续点选时闪烁
       root.Store.on('select', function () {
         layer.querySelectorAll('.node').forEach(el => {
@@ -501,6 +524,11 @@
       });
     },
     render,
+    layout() {
+      if (!canvas.clientWidth) return;
+      if (pendingFit) fitView();
+      else { applyView(); drawEdges(); }
+    },
     drawEdges,
     fitView,
     zoomBy,

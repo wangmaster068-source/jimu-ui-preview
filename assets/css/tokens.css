@@ -1,56 +1,40 @@
-/* ============================================================
-   积木 UI · 设计令牌
-   主基调：浅蓝 + 白。仅一个强调色，其余靠明度/描边区分层级。
-   ============================================================ */
+/* 编辑器专用颜色。设计稿和导出文件由 Render 独立提供主题。 */
 :root {
-  /* 蓝色阶梯 */
-  --blue-25:  #F8FBFF;
-  --blue-50:  #F1F7FF;
-  --blue-100: #E2EEFF;
-  --blue-200: #C9DFFB;
-  --blue-300: #9CC3F4;
-  --blue-400: #6AA2EC;
-  --blue-500: #2F7DF6;
-  --blue-600: #1A61D4;
-  --blue-700: #154CA6;
-
-  /* 墨色阶梯 */
-  --ink-900: #0E2038;
-  --ink-700: #2B4A6B;
-  --ink-500: #5D7896;
-  --ink-400: #879CB4;
-  --ink-300: #A9B9CC;
-
-  /* 表面与描边 */
-  --bg: #F5F9FE;
-  --surface: #FFFFFF;
-  --line: #DCE8F7;
-  --line-strong: #C3D7EF;
-
-  /* 分类色（同色系微差异，避免花哨） */
-  --cat-layout: #2F7DF6;
-  --cat-basic:  #4C9BEA;
-  --cat-form:   #5C7CFA;
-  --cat-group:  #7A8FE0;
-  --cat-style:  #3FA8A0;
-
-  /* 形状 */
+  color-scheme: light;
+  --blue-25: #f8f8ff;
+  --blue-50: #f1efff;
+  --blue-100: #e8e5ff;
+  --blue-200: #d8d1fe;
+  --blue-300: #b4a7f9;
+  --blue-400: #8b7bef;
+  --blue-500: #6450df;
+  --blue-600: #513bc8;
+  --blue-700: #412aa9;
+  --ink-900: #20212b;
+  --ink-700: #3c3e4c;
+  --ink-500: #5d6172;
+  --ink-400: #676d80;
+  --ink-300: #767c8c;
+  --bg: #f5f6f9;
+  --surface: #fff;
+  --line: #e5e6ec;
+  --line-strong: #d5d7e1;
+  --cat-layout: #6752d6;
+  --cat-basic: #167eaa;
+  --cat-form: #b54a83;
+  --cat-group: #376fce;
+  --cat-style: #138975;
   --r-xs: 6px;
-  --r-s: 9px;
+  --r-s: 8px;
   --r-m: 12px;
   --r-l: 16px;
   --r-pill: 999px;
-
-  /* 投影：极轻，保持干净 */
-  --shadow-1: 0 1px 2px rgba(20, 58, 105, .05), 0 6px 16px rgba(20, 58, 105, .05);
-  --shadow-2: 0 12px 34px rgba(20, 58, 105, .12);
-  --ring: 0 0 0 3px rgba(47, 125, 246, .14);
-
-  /* 字体 */
-  --font: "Inter", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Courier New", monospace;
-
-  /* 动效 */
-  --ease: cubic-bezier(.4, .14, .3, 1);
+  --shadow-1: 0 1px 3px #1d203309,0 5px 16px #1d203307;
+  --shadow-2: 0 2px 8px #1d203309,0 16px 44px #1d20331a;
+  --ring: 0 0 0 3px #6955e21f;
+  --font: "Segoe UI Variable Text", "Segoe UI", "PingFang SC", "Microsoft YaHei UI", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --ease: cubic-bezier(.25,.1,.25,1);
   --fast: .14s var(--ease);
+  --bar-height: 48px;
 }

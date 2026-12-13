@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    积木 UI · 启动与全局动作
    ============================================================ */
 (function (root) {
@@ -219,7 +219,8 @@
     const split = document.getElementById('splitter');
     if (!stage || !graph || !boardPane || !split) return;
 
-    let ratio = 52;
+    const defaultRatio = 46;
+    let ratio = defaultRatio;
     try {
       const saved = parseFloat(localStorage.getItem('modui.split'));
       if (saved >= 28 && saved <= 72) ratio = saved;
@@ -227,31 +228,39 @@
 
     function apply(r) {
       ratio = Math.min(72, Math.max(28, r));
+      split.setAttribute('aria-valuenow', Math.round(ratio));
       graph.style.flex = '0 0 ' + ratio + '%';
       boardPane.style.flex = '1 1 0';
     }
     apply(ratio);
 
-    let dragging = false;
-    split.addEventListener('mousedown', e => {
-      e.preventDefault();
-      dragging = true;
+    function finish() {
+      split.classList.remove('dragging');
+      document.body.style.cursor = '';
+      try { localStorage.setItem('modui.split', String(ratio)); } catch {}
+      root.Board.resize();
+    }
+    split.addEventListener('pointerdown', e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      split.setPointerCapture(e.pointerId);
       split.classList.add('dragging');
       document.body.style.cursor = 'col-resize';
     });
-    window.addEventListener('mousemove', e => {
-      if (!dragging) return;
+    split.addEventListener('pointermove', e => {
+      if (!split.hasPointerCapture(e.pointerId)) return;
       const r = stage.getBoundingClientRect();
+      if (!r.width) return;
       apply(((e.clientX - r.left) / r.width) * 100);
-      if (root.Board) root.Board.scheduleResize();
+      root.Board.scheduleResize();
     });
-    window.addEventListener('mouseup', () => {
-      if (!dragging) return;
-      dragging = false;
-      split.classList.remove('dragging');
-      document.body.style.cursor = '';
-      try { localStorage.setItem('modui.split', String(ratio)); } catch (e) { /* ignore */ }
-      if (root.Board) root.Board.resize();
+    split.addEventListener('lostpointercapture', finish);
+    split.addEventListener('dblclick', () => { apply(defaultRatio); finish(); });
+    split.addEventListener('keydown', e => {
+      const keys = {ArrowLeft:ratio-2, ArrowRight:ratio+2, Home:28, End:72, Enter:defaultRatio};
+      if (!Object.hasOwn(keys,e.key)) return;
+      e.preventDefault();
+      apply(keys[e.key]);
+      finish();
     });
   }
 

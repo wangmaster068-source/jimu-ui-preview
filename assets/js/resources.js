@@ -43,4 +43,6 @@
   search.addEventListener('input', update);
   document.querySelector('.filters').hidden = false;
   update();
+  // 从图样卡片查看许可时，直接定位到已筛选的许可区。
+  if (group) requestAnimationFrame(() => document.getElementById('licenses').scrollIntoView());
 })();

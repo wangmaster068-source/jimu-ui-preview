@@ -3,7 +3,6 @@
   const {sources,shape,shapes,fonts,models,model,mesh}=StudioModel;
   const esc=UI.esc, by=id=>document.getElementById(id);
   const names={shape:'图形',asset:'素材',motion:'动效',type:'艺术字',model:'三维',emoji:'Emoji',layout:'排版'};
-  const glyph={shape:'◇',asset:'✣',motion:'▷',type:'Aa',model:'⬡',emoji:'☺',layout:'▤'};
   let active='',host,search='',filter='',page=0,selectedId='',drawPoints=[];
   const button=(text,click,cls='')=>{const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=text;b.onclick=click;return b};
   const selected=()=>Store.node(selectedId)||Store.selectedNodes()[0];
@@ -28,6 +27,7 @@
   }
   function open(k,id){
     if(!names[k])return;
+    if(matchMedia('(max-width:900px)').matches) Workspace.panel('library',false);
     const changed=active!==k;
     if(changed) by('studioContent')._motionDraft=null;
     active=k;selectedId=id||Store.selectedNodes()[0]?.id||'';
@@ -166,8 +166,8 @@
     by('bgEffect').value=bg.effect||'none';by('bgFit').value=bg.fit||'cover';by('bgDuration').value=bg.seconds||12;
   }
   function init(){
-    for(const [k,v] of Object.entries(names)){const b=button('',()=>active===k?close():open(k));b.dataset.tool=k;b.title=v;b.innerHTML='<span aria-hidden="true">'+glyph[k]+'</span>'+v;by('studioRail').append(b)}
-    by('studioClose').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close()});
+    for(const [k,v] of Object.entries(names)){const b=button('',()=>active===k?close():open(k));b.dataset.tool=k;b.title=v;b.innerHTML=root.JimuIcon(k,21)+'<span>'+v+'</span>';by('studioRail').append(b)}
+    by('studioClose').innerHTML=root.JimuIcon('close');by('studioClose').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active)close()});
     document.querySelectorAll('[data-open-studio]').forEach(b=>b.onclick=()=>open(b.dataset.openStudio));
     by('bgFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f)try{await StudioMedia.applyFile(f);message('背景已导入')}catch(err){message(err.message)}};
     for(const [id,key] of [['bgFit','fit'],['bgEffect','effect'],['bgDuration','seconds']])by(id).onchange=()=>Store.commit(()=>{Store.state.meta.background={...Store.state.meta.background,[key]:by(id).value}});

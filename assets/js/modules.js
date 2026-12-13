@@ -400,12 +400,68 @@
       (p.note ? '<span class="pv-stat-note">' + esc(p.note) + '</span>' : '') + '</div>'
   });
 
+  // 自带矢量插图，使用每个模块自己的渐变 ID，随设计稿导出。
+  function blockArt(id) {
+    const key = 'brick-' + String(id || 'sample').replace(/[^A-Za-z0-9_-]/g,'') + '-';
+    const paint = name => 'url(#' + key + name + ')';
+    const surfaces = {
+      base:['#fff','#f5f2ff','#cec7ff','#a497ec','#f0edff'],
+      violet:['#c9bcff','#9375ff','#7754ee','#4122b7','#a48afe'],
+      mint:['#dbfff8','#86ede3','#41ceca','#159daa','#82ece6'],
+      pearl:['#fff','#f0edff','#dad4fa','#a39ce0','#faf9ff'],
+      iris:['#e6e2ff','#b9aeff','#9e8bf9','#6e55e9','#c3b7ff']
+    };
+    const gradient=(name,stops)=>'<linearGradient id="'+key+name+'" x2="0.7" y2="1">'+
+      stops.map((c,i)=>'<stop offset="'+(i/(stops.length-1))+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+    const definitions=Object.entries(surfaces).map(([name,[top,front,side,dark,light]])=>
+      gradient(name+'Top',[top,front]) + gradient(name+'L',[light,side]) + gradient(name+'R',[side,dark]) +
+      gradient(name+'Stud',[light,side,dark])).join('');
+    function stud(name,x,y) {
+      return `<g transform="translate(${x} ${y})">
+        <ellipse cy="2" rx="21" ry="11" fill="${paint('shade')}" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="${paint(name+'Stud')}"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="${paint(name+'Top')}" stroke="#fff" stroke-opacity=".5"/>
+      </g>`;
+    }
+    function brick(name,x,y,scale,h,studs) {
+      const top='M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z';
+      const face=side=>`<path transform="scale(${side==='L'?1:-1} 1)" fill="${paint(name+side)}"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v${h}q-5 0-11-3l-80-42q-5-3-5-9Z"/>`;
+      return `<g transform="translate(${x} ${y}) scale(${scale})">
+        <ellipse cy="${h+9}" rx="115" ry="56" fill="${paint('shade')}"/>
+        ${face('L')}${face('R')}
+        <path d="${top}" fill="${paint(name+'Top')}" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+        ${studs?stud(name,0,-21)+stud(name,42,0)+stud(name,-42,0)+stud(name,0,21):''}
+      </g>`;
+    }
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="pv-block-art" viewBox="0 0 520 412" aria-hidden="true">
+      <defs>${definitions}<radialGradient id="${key}shade"><stop stop-color="#443495" stop-opacity=".38"/><stop offset="1" stop-color="#584ea5" stop-opacity="0"/></radialGradient></defs>
+      <g fill="none" stroke="#afa6ef" stroke-width="1.25" stroke-dasharray="4 6">
+        <path d="m22 215 229-121q9-5 18 0l229 121q8 5 0 10L269 346q-9 5-18 0L22 225q-8-5 0-10Z"/>
+        <path d="M86 251V114l74-39M424 251V92l-46-25"/>
+      </g>
+      <ellipse cx="270" cy="300" rx="237" ry="112" fill="${paint('shade')}"/>
+      ${brick('base',260,253,2.01,8,false)}
+      <path d="m92 244 168 88 168-88-168-88Z" fill="none" stroke="#b9b2ed" stroke-dasharray="5 4"/>
+      ${brick('iris',260,163,.93,44,true)}
+      ${brick('mint',159,203,.9,48,true)}
+      ${brick('iris',360,191,.92,60,true)}
+      ${brick('pearl',260,249,.94,53,false)}
+      <path d="m232 235 56 29m0-29-56 29" stroke="#765dee" stroke-width="11" stroke-linecap="round"/>
+      <path d="M260 179v-45M172 168v-72M348 168v-72" stroke="#8a7ee7" fill="none" stroke-width="1.6" stroke-dasharray="3 5"/>
+      ${brick('violet',260,79,1.04,66,true)}
+      <g fill="#7056df"><path d="M114 66Q116 85 134 86Q116 88 114 106Q112 88 94 86Q112 85 114 66"/><path d="M409 274Q411 287 424 289Q411 291 409 304Q407 291 394 289Q407 287 409 274"/></g>
+      <circle cx="395" cy="85" r="7" fill="#43c9c4"/><circle cx="94" cy="279" r="4" fill="#a99bff"/>
+    </svg>`;
+  }
+
   add({
     type: 'hero', label: '首屏', cat: 'group', icon: 'hero',
     desc: '标题 + 副文 + 双按钮的首屏组合块。',
     ports: { in: BOTH(), out: [] },
     fields: [
       { k: 'eyebrow', label: '眉标', type: 'text' },
+      { k: 'blockArt', label: '积木插图', type: 'toggle' },
       { k: 'title', label: '主标题', type: 'text' },
       { k: 'sub', label: '副标题', type: 'textarea' },
       { k: 'primary', label: '主按钮', type: 'text' },
@@ -419,14 +475,15 @@
       primary: '开始拼装', secondary: '查看示例', align: 'left', tone: 'tint'
     },
     chips: p => [p.align === 'center' ? '居中' : '左对齐', p.tone === 'deep' ? '深蓝底' : p.tone === 'white' ? '纯白' : '浅蓝'],
-    render: p => '<section class="pv-hero tone-' + esc(p.tone) + ' is-' + esc(p.align) + '">' +
+    render: (p, ctx, children, id) => '<section class="pv-hero tone-' + esc(p.tone) + ' is-' + esc(p.align) +
+      (p.blockArt ? ' has-art"><div class="pv-hero-copy">' : '">') +
       (p.eyebrow ? '<span class="pv-eyebrow">' + esc(p.eyebrow) + '</span>' : '') +
       '<h1 class="pv-h1">' + esc(p.title) + '</h1>' +
       (p.sub ? '<p class="pv-lead">' + nl(p.sub) + '</p>' : '') +
       '<div class="pv-actions">' +
       (p.primary ? '<a class="pv-btn pv-btn-primary pv-btn-lg">' + esc(p.primary) + '</a>' : '') +
       (p.secondary ? '<a class="pv-btn pv-btn-ghost pv-btn-lg">' + esc(p.secondary) + '</a>' : '') +
-      '</div></section>'
+      '</div>' + (p.blockArt ? '</div>' + blockArt(id) : '') + '</section>'
   });
 
   add({

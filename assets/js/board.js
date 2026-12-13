@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    积木 UI · 图板（Design Board）
    同一张设计稿上：
      · 每个积木以真实形态渲染，并叠加可操作的块框
@@ -14,6 +14,7 @@
 
   let host, shadow, scrollEl, paperEl, scaleEl, zoomLabel, tabsEl, deviceEl;
   let visible = false;
+  const minZoom = .08, maxZoom = 2.5;
   let zoom = 1;               // 相对适配缩放的倍数
   let view = 'design';          // design | spec
   let device = 1440;
@@ -50,42 +51,59 @@
   const OVERLAY_CSS = [
     '.pv-root{position:relative}',
     '#__layers{position:absolute;inset:0;z-index:999;pointer-events:none}',
-    '.blk{position:absolute;border:1px solid rgba(47,125,246,0);border-radius:7px;',
+    '.blk{position:absolute;border:1px solid rgba(100,80,223,0);border-radius:7px;',
     'pointer-events:auto;cursor:grab;box-sizing:border-box;transition:background .12s,border-color .12s}',
-    '.blk:hover{border-color:rgba(47,125,246,.55);background:rgba(47,125,246,.035)}',
-    '.blk.sel{border:1.5px solid #2F7DF6;background:rgba(47,125,246,.05)}',
+    '.blk:hover{border-color:rgba(100,80,223,.55);background:rgba(100,80,223,.035)}',
+    '.blk.sel{border:1.5px solid #6450df;background:rgba(100,80,223,.05)}',
     '.blk.dragging{opacity:.35}',
-    '.blk .tag{position:absolute;left:-1px;top:-18px;height:17px;line-height:17px;padding:0 6px;',
-    'border-radius:4px 4px 0 0;background:#2F7DF6;color:#fff;font:600 9.5px/17px "Inter","PingFang SC","Microsoft YaHei",sans-serif;',
+    '.blk .tag{position:absolute;left:-1px;top:-18px;transform-origin:left bottom;transform:scale(var(--control-size,1));height:17px;line-height:17px;padding:0 6px;',
+    'border-radius:4px 4px 0 0;background:#6450df;color:#fff;font:600 9.5px/17px "Inter","PingFang SC","Microsoft YaHei",sans-serif;',
     'letter-spacing:.3px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}',
     '.blk:hover .tag,.blk.sel .tag{opacity:1}',
-    '.drop-line{position:absolute;height:2px;background:#2F7DF6;border-radius:2px;pointer-events:none;z-index:1000}',
+    '.drop-line{position:absolute;height:2px;background:#6450df;border-radius:2px;pointer-events:none;z-index:1000}',
     '.drop-line::after{content:"";position:absolute;left:-3px;top:-3px;width:8px;height:8px;',
-    'border-radius:50%;background:#2F7DF6}'
+    'border-radius:50%;background:#6450df}'
   ].join('');
 
-  const SPEC_CSS = [
-    '.spec-root{padding:clamp(12px,2vw,28px);width:100%;box-sizing:border-box}',
-    '.spec-head{display:flex;flex-direction:column;gap:6px;margin-bottom:22px}',
-    '.spec-head h1{margin:0;font-size:26px;letter-spacing:-.02em;font-weight:700}',
-    '.spec-head p{margin:0;font-size:13px;color:#5D7896}',
-    '.spec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}',
-    '.spec-item{background:#fff;border:1px solid #DCE8F7;border-radius:16px;padding:14px;',
-    'display:flex;flex-direction:column;gap:10px;box-sizing:border-box}',
-    '.spec-top{display:flex;align-items:baseline;justify-content:space-between}',
-    '.spec-top b{font-size:13px;font-weight:650}',
-    '.spec-section h2{font-size:20px;color:#213751;margin:0 0 12px}.spec-section+.spec-section{margin-top:28px}.spec-credit{font-size:13px;color:#506583}.spec-credit a{color:inherit;text-underline-offset:2px}',
-    '.spec-top span{font-size:10.5px;color:#879CB4;letter-spacing:.4px}',
-    '.spec-canvas{border:1px dashed #E3EBF5;border-radius:10px;padding:14px;background:#FBFDFF;',
-    'max-height:236px;overflow:hidden;position:relative}',
-    '.spec-slot{border:1px dashed #C9DFFB;border-radius:8px;padding:16px;text-align:center;color:#879CB4;font-size:12px}',
-    '.spec-empty{display:block;padding:22px 0;text-align:center;color:#879CB4;font-size:12px}',
-    '.spec-add{height:30px;border:1px solid #DCE8F7;background:#F7FAFF;color:#2F7DF6;',
-    'border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;transition:.14s}',
-    '.spec-add:hover{background:#EAF3FF;border-color:#9CC3F4}',
-    '.spec-options,.spec-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px}.spec-options{min-height:30px}.spec-foot{margin-top:auto;justify-content:space-between}.spec-foot a{color:#345783}.spec-options select,.spec-options button{font:inherit;border:1px solid #c8d7ed;background:white;border-radius:5px;padding:4px;color:#304764}.spec-add{padding:0 9px}.spec-item{min-width:0}.spec-canvas{overflow:auto}.spec-head p{font-size:14px}',
-    '@media(prefers-reduced-motion:no-preference){.spec-test-lift .jx-lift{animation:spec-lift var(--jx-time) ease-in-out}}@keyframes spec-lift{50%{transform:translateY(-4px)}}'
-  ].join('');
+  const SPEC_CSS = `
+    .spec-root { padding:clamp(12px,2vw,26px); width:100%; background:#f7f8fa; color:#222430; container-type:inline-size; }
+    .spec-head,.spec-top,.spec-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+    .spec-head { margin-bottom:20px; }
+    .spec-head h1 { margin:0; font-size:23px; font-weight:700; }
+    .spec-head p,.spec-credit { margin:0; font-size:13px; color:#616778; }
+    .spec-root :is(.spec-sec,.spec-section) { margin:0 0 24px; }
+    .spec-root h2 { font-size:16px; color:#282a37; margin:0 0 12px; }
+    .studio-links,.spec-options { display:flex; gap:7px; flex-wrap:wrap; font-size:13px; align-items:center; }
+    .spec-root :is(.studio-links button,.spec-add,.spec-options button,.spec-options select) {
+      display:inline-flex; align-items:center; gap:5px; min-height:32px; max-width:100%; padding:4px 10px;
+      font:inherit; font-size:13px; cursor:pointer; background:white; border:1px solid #dfe1e8; border-radius:7px; color:#3c3e4c;
+    }
+    .spec-root .studio-links .ui-icon { color:#6350d6; }
+    .spec-root .studio-links button:hover,.spec-options button:hover { background:#f1efff; border-color:#c6bfff; color:#513bc8; }
+    .spec-root .spec-add { color:#513bc8; background:#efedff; font-weight:550; border:none; }
+    .spec-root .spec-add:hover { background:#624cdb; color:white; }
+    .spec-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr)); gap:14px; }
+    .spec-item { background:white; border:1px solid #e2e3eb; border-radius:12px; padding:14px; min-width:0; display:flex; flex-direction:column; gap:10px; }
+    .spec-top { align-items:baseline; }
+    .spec-top b { font-size:14px; font-weight:650; overflow-wrap:anywhere; }
+    .spec-top span { font-size:12px; color:#666b7e; }
+    .spec-canvas { border:1px solid #eff0f5; border-radius:9px; padding:12px; background:#f7f8fb; max-height:236px; overflow:auto; position:relative; }
+    .spec-slot,.spec-empty { display:block; padding:16px 6px; text-align:center; color:#696e80; font-size:12px; }
+    .spec-slot { border:1px dashed #ccc7ed; border-radius:8px; }
+    .spec-foot { margin-top:auto; font-size:12px; }
+    .spec-foot a,.spec-credit a { color:#5c48c6; text-underline-offset:3px; }
+    .spec-root .jm-tile { font-family:inherit; font-size:12px; line-height:1.4; color:#3c3e4c; background:white; border-color:#e4e5eb; border-radius:9px; }
+    .spec-root .jm-tile:hover { border-color:#9a8cee; }
+    .spec-root .jm-tile i { background:linear-gradient(145deg,#9e91ff,#513acf); }
+    @container(max-width:400px) {
+      .spec-root h2 { font-size:14px; }
+      .spec-head h1 { font-size:19px; }
+      .spec-item { padding:10px; }
+      .spec-canvas { padding:7px; }
+    }
+    @media(prefers-reduced-motion:no-preference) { .spec-test-lift .jx-lift { animation:spec-lift var(--jx-time) ease-in-out; } }
+    @keyframes spec-lift { 50% { transform:translateY(-4px); } }
+  `;
 
   /* ---------------------------------------------- 渲染 */
   function render() {
@@ -110,7 +128,7 @@
     if (sampleSize) sampleSize.disconnect();
     shadow.innerHTML = '';
     const style = document.createElement('style');
-    style.textContent = css + OVERLAY_CSS + '.studio-grip{display:none;position:absolute;bottom:0;right:0;width:15px;height:15px;border:2px solid white;border-radius:3px;background:#315ba7;cursor:nwse-resize;touch-action:none;padding:0}.blk.sel>.studio-grip,.blk:hover>.studio-grip{display:block}';
+    style.textContent = css + OVERLAY_CSS + '.studio-grip{display:none;position:absolute;transform:scale(var(--control-size,1));transform-origin:right bottom;bottom:0;right:0;width:15px;height:15px;border:2px solid white;border-radius:3px;background:#6450df;cursor:nwse-resize;touch-action:none;padding:0}.blk.sel>.studio-grip,.blk:hover>.studio-grip{display:block}';
     shadow.appendChild(style);
 
     const holder = document.createElement('div');
@@ -120,7 +138,11 @@
     shadow.appendChild(pvRoot);
     pvRoot.style.width = sheetWidth() + 'px';
 
-    if (view === 'design') pvRoot.style.minHeight = Math.max(800, Math.ceil((scrollEl.clientHeight - 60) / fitScale())) + 'px';
+    // 高度跟随内容，双栏和高屏无需为填满整窗生成大段空画纸。
+    if (view === 'design') {
+      const availableHeight = Math.ceil((scrollEl.clientHeight - 60) / fitScale());
+      pvRoot.style.minHeight = Math.min(1080, Math.max(800, availableHeight)) + 'px';
+    }
     // 先量真实高度，再决定缩放
     contentH = Math.max(320, pvRoot.scrollHeight);
     scaleEl.style.width = sheetWidth() + 'px';
@@ -168,21 +190,45 @@
 
   /* 适配分栏宽度的基准缩放；Ctrl+滚轮在此基础上放大缩小 */
   function fitScale() {
-    return Math.min(1, Math.max(0.16, (scrollEl.clientWidth - 48) / sheetWidth()));
+    return Math.min(1, Math.max(minZoom, (scrollEl.clientWidth - 48) / sheetWidth()));
   }
 
   function fitPaper() {
     zoom = 1;
+    transformAt();
+  }
+
+  // 画纸有内边距，也可能在视口里居中。以缩放前后的真实位置计算滚动补偿。
+  function transformAt(pointer) {
+    if (!scrollEl.clientWidth || !scale) return;
+    const area = scrollEl.getBoundingClientRect();
+    const before = paperEl.getBoundingClientRect();
+    const x = pointer?.x ?? area.left + scrollEl.clientWidth / 2;
+    const y = pointer?.y ?? area.top + scrollEl.clientHeight / 2;
+    const px = (x - before.left) / scale;
+    const py = (y - before.top) / scale;
     applyTransform();
+    const after = paperEl.getBoundingClientRect();
+    scrollEl.scrollLeft += after.left + px * scale - x;
+    scrollEl.scrollTop += after.top + py * scale - y;
+  }
+
+  function magnify(factor) {
+    const next = factor ? scale * factor : 1;
+    zoom = Math.max(minZoom, Math.min(maxZoom, next)) / fitScale();
+    transformAt();
   }
 
   function applyTransform() {
-    const s = Math.min(2.5, Math.max(0.12, fitScale() * zoom));
+    const s = Math.min(maxZoom, Math.max(minZoom, fitScale() * zoom));
     scale = s;
+    scaleEl.style.setProperty('--control-size', String(Math.max(1, Math.min(3, 1/s))));
     scaleEl.style.transform = 'scale(' + s + ')';
     paperEl.style.width = Math.round(sheetWidth() * s) + 'px';
     paperEl.style.height = Math.round(contentH * s) + 'px';
     if (zoomLabel) zoomLabel.textContent = Math.round(s * 100) + '%';
+    document.getElementById('boardOut').disabled = s <= minZoom + .00001;
+    document.getElementById('boardIn').disabled = s >= maxZoom - .00001;
   }
 
   function depth(el) {
@@ -260,7 +306,7 @@
 
   function endAim() {
     targets = lastAim = null;
-    guides.classList.remove('paused');
+    guides.classList.remove('paused','aiming');
     hideAim();
   }
 
@@ -290,6 +336,7 @@
   }
 
   function beginAim(id) {
+    guides.classList.add('aiming');
     const xs = [device / 2, 0, device];
     const ys = [contentH / 2, 0, contentH];
     for (const other of shadow.querySelectorAll('.blk')) {
@@ -594,9 +641,11 @@
       section('工作台模块', modules.filter(def => !def.openSource));
 
     const motion = ['all','motion','open','recent'].includes(specFilter) && !specPage;
+    const links = [['asset','装饰与微素材'],['motion','开源动效'],['emoji','Unicode Emoji'],['type','艺术字与字体'],['model','三维几何体']]
+      .map(([key,label]) => '<button data-studio-spec="' + key + '">' + root.JimuIcon(key,16) + label + '</button>').join('');
     return { css: SPEC_CSS + (motion?StudioMotion.sampleCSS:''), html: '<div class="pv-root spec-root" style="' + root.Render.cssVars(base) + '">' +
       '<header class="spec-head"><h1>元素图样</h1><p>' + total + ' 个模块图样</p></header>' +
-      '<section class="spec-sec"><h2>画布素材库</h2><div class="studio-links"><button data-studio-spec="asset">装饰与微素材</button> <button data-studio-spec="motion">开源动效</button> <button data-studio-spec="emoji">Unicode Emoji</button> <button data-studio-spec="type">艺术字与字体</button> <button data-studio-spec="model">三维几何体</button></div></section>'+(motion?StudioMotion.spec(specFilter==='motion'):'')+sections + '</div>' };
+      '<section class="spec-sec"><h2>画布素材库</h2><div class="studio-links">' + links + '</div></section>'+(motion?StudioMotion.spec(specFilter==='motion'):'')+sections + '</div>' };
   }
 
   function bindSpec(pvRoot) {
@@ -720,15 +769,18 @@
     zoom = 1;
     if (tabsEl) Array.prototype.forEach.call(tabsEl.children, b => {
       b.classList.toggle('on', b.dataset.board === v);
+      b.setAttribute('aria-pressed', String(b.dataset.board === v));
     });
     render();
   }
 
   function setDevice(d) {
     device = d;
+    scrollEl.scrollTop = scrollEl.scrollLeft = 0;
     zoom = 1;
     if (deviceEl) Array.prototype.forEach.call(deviceEl.children, b => {
       b.classList.toggle('on', Number(b.dataset.bdevice) === d);
+      b.setAttribute('aria-pressed', String(Number(b.dataset.bdevice) === d));
     });
     render();
   }
@@ -772,13 +824,21 @@
       scrollEl.scrollTop = 0;
       render();
     });
+    document.getElementById('boardIn').onclick = () => magnify(1.2);
+    document.getElementById('boardOut').onclick = () => magnify(1/1.2);
+    zoomLabel.onclick = () => magnify(0);
     const fit = document.getElementById('boardFit');
     if (fit) fit.addEventListener('click', fitPaper);
     const exp = document.getElementById('boardExport');
     if (exp) exp.addEventListener('click', exportPng);
 
     const queueMove = root.frameTask(onMove);
-    const queueScale = root.frameTask(applyTransform);
+    const queueScale = root.frameTask(transformAt);
+    // 改变分栏比例时只调整画纸变换，松开后再测量内容并更新选择框。
+    const previewSize = root.frameTask(() => {
+      if (scrollEl.clientWidth && shadow.firstElementChild) applyTransform();
+    });
+    new ResizeObserver(previewSize).observe(scrollEl);
     window.addEventListener('mousemove', event => { if (drag) queueMove(event); });
     window.addEventListener('mouseup', () => {
       queueMove.flush();
@@ -825,12 +885,16 @@
     scrollEl.addEventListener('wheel', e => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
-      zoom = Math.min(3, Math.max(0.3, zoom * (e.deltaY > 0 ? 0.88 : 1.14)));
-      queueScale();
+      const fitted = fitScale();
+      zoom = Math.min(maxZoom / fitted, Math.max(minZoom / fitted, zoom * (e.deltaY > 0 ? 1 / 1.14 : 1.14)));
+      queueScale({x:e.clientX, y:e.clientY});
     }, { passive: false });
 
     visible = true;
-    render();
+    // 窄屏首次进入时按可用设备宽度预览，用户仍可随时切换。
+    if (matchMedia('(max-width:600px)').matches) setDevice(390);
+    else if (matchMedia('(max-width:900px)').matches) setDevice(768);
+    else render();
   }
 
   function show() {

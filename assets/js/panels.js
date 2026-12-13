@@ -446,7 +446,7 @@
       const host = document.getElementById('preview');
       if (host) host.hidden = !this.open;
       const btn = document.querySelector('[data-act="preview"]');
-      if (btn) btn.classList.toggle('btn-primary', this.open);
+      if (btn) btn.setAttribute('aria-pressed', String(this.open));
       if (this.open) this.now();
     },
 

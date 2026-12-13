@@ -1,4 +1,4 @@
-﻿/* ============================================================
+/* ============================================================
    积木 UI · 导出引擎
    一份设计，导出到多种格式：
      图像  PNG / JPG / SVG / PDF（A4 分页位图）
@@ -543,6 +543,14 @@
 
     const r = el.getBoundingClientRect();
     if (r.width < 0.5 || r.height < 0.5) return;
+    // 保留首屏图形的渐变和路径，让矢量导出与画板一致。
+    if (tag === 'svg' && el.classList.contains('pv-block-art')) {
+      const art = el.cloneNode(true);
+      for (const [key,value] of Object.entries({x:r.left,y:r.top,width:r.width,height:r.height}))
+        art.setAttribute(key, f1(value));
+      out.push(new XMLSerializer().serializeToString(art));
+      return;
+    }
     if (el.hasAttribute('data-galaxy')) {
       const clone = el.cloneNode(true);
       clone.style.width = r.width + 'px';

@@ -2,13 +2,33 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>开源设计资源 · 积木 UI</title>
-<link rel="stylesheet" href="assets/css/resources.css"><script src="assets/js/modules.js" defer></script><script src="assets/js/open-source-assets.js" defer></script><script src="assets/js/open-source-components.js" defer></script><script src="assets/js/galaxy-data.js" defer></script><script src="assets/js/galaxy-components.js" defer></script><script src="assets/js/render.js" defer></script><script src="assets/js/wheel-pages.js" defer></script><script src="assets/js/open-shelf.js" defer></script><script src="assets/js/resources.js" defer></script></head>
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
+<link rel="stylesheet" href="assets/css/tokens.css?v=1.11.0">
+<link rel="stylesheet" href="assets/css/resources.css?v=1.11.0"><script src="assets/js/workbench-icons.js?v=1.11.0" defer></script><script src="assets/js/modules.js?v=1.11.0" defer></script><script src="assets/js/open-source-assets.js" defer></script><script src="assets/js/open-source-components.js" defer></script><script src="assets/js/galaxy-data.js" defer></script><script src="assets/js/galaxy-components.js" defer></script><script src="assets/js/render.js?v=1.11.0" defer></script><script src="assets/js/wheel-pages.js" defer></script><script src="assets/js/open-shelf.js?v=1.11.0" defer></script><script src="assets/js/resources.js?v=1.11.0" defer></script></head>
 <body>
-<header><div class="wrap bar"><a href="index.html" class="brand">积木 UI</a><a href="index.html">打开工作台</a></div></header>
+<header>
+  <div class="wrap bar">
+    <a href="index.html" class="brand"><img src="assets/brand.svg" width="35" height="35" alt="">积木 UI</a>
+    <nav aria-label="资源导航"><a href="#components">开源组件</a><a href="#material">素材与字体</a><a href="#licenses">项目与许可</a></nav>
+    <a href="index.html" class="back" data-symbol="back" data-size="16">返回工作台</a>
+  </div>
+</header>
 <main class="wrap">
   <h1>开源设计资源</h1>
-  <section aria-labelledby="shelfHeading"><h2 id="shelfHeading">开源组件精选</h2><div id="standaloneShelf"></div></section>
-  <section><h2>画布素材与字体</h2><p><a href="index.html?studio=asset">预览 50 个开源项目的矢量素材</a>　<a href="index.html?studio=type">艺术字与字体</a>　<a href="index.html?studio=emoji">Unicode Emoji 全集</a>　<a href="index.html?studio=model">三维几何体</a></p></section>
+  <section id="components" aria-labelledby="shelfHeading">
+    <h2 id="shelfHeading">开源组件精选</h2>
+    <div id="standaloneShelf"></div>
+  </section>
+  <section id="material">
+    <h2>画布素材与字体</h2>
+    <div class="asset-links">
+      <a href="index.html?studio=asset" data-symbol="asset" title="预览 50 个开源项目的矢量素材">开源矢量素材</a>
+      <a href="index.html?studio=type" data-symbol="type">艺术字与字体</a>
+      <a href="index.html?studio=emoji" data-symbol="emoji">Unicode Emoji</a>
+      <a href="index.html?studio=model" data-symbol="model">三维几何体</a>
+    </div>
+  </section>
+  <section id="licenses">
   <h2>项目与许可</h2>
   <p class="intro">31 个可用于商业项目的设计资源。按要制作的元素挑选，再查看对应许可。收录范围为链接项目的开源部分，付费套件、品牌商标和第三方素材需单独核对。</p>
   <div class="filters" hidden><label for="search">搜索资源</label><input type="search" id="search" placeholder="试试 Emoji、动效或 MIT"><div class="choices" aria-label="资源分类" role="group"><button data-filter="" aria-pressed="true">全部</button><button data-filter="界面组件" aria-pressed="false">界面组件</button><button data-filter="动效" aria-pressed="false">动效</button><button data-filter="图标" aria-pressed="false">图标</button><button data-filter="Emoji" aria-pressed="false">Emoji</button><button data-filter="数据可视化" aria-pressed="false">数据可视化</button><button data-filter="字体与配色" aria-pressed="false">字体与配色</button></div></div>
@@ -139,5 +159,6 @@
     </section>
   </div>
   <button id="clear" hidden>清除筛选</button>
+  </section>
   <p class="date">许可核对日期 <time datetime="2026-12-03">2026 年 12 月 3 日</time></p>
 </main></body></html>

@@ -4,7 +4,11 @@
   const byId = id => document.getElementById(id);
   const compact = matchMedia('(max-width: 900px)');
   const narrowAI = matchMedia('(max-width: 1280px)');
-  let sidePanel = '';
+  const narrowSplit = matchMedia('(max-width: 1220px)');
+  let sidePanel = '', splitPanel = null;
+  function assistantCompact(mode) {
+    return byId('assistant')?.hidden === false && (narrowAI.matches || mode === 'split');
+  }
   const prefsKey = 'modui.workspace.v1.' + (document.documentElement.dataset.workspace || 'local');
   let prefs = {};
   let drawer = '';
@@ -17,25 +21,31 @@
   function layout() {
     const app = document.querySelector('.app');
     let mode = prefs.mode || 'split';
-    if (compact.matches) mode = prefs.smallMode || 'graph';
+    if (compact.matches) mode = prefs.smallMode === 'board' ? 'board' : 'graph';
     app.dataset.mode = mode;
     document.querySelectorAll('button[data-mode]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     });
+    // 小窗口的双栏只展示最近打开的一侧。更换视图后恢复普通面板偏好。
+    const single = compact.matches ? drawer : assistantCompact(mode) ? sidePanel :
+      narrowSplit.matches && mode === 'split'
+        ? splitPanel ?? (prefs.library !== false ? 'library' : prefs.inspector ? 'inspector' : '')
+        : null;
     for (const [id, toggle, defaultOpen] of [
       ['library', 'toggleLibrary', true], ['inspector', 'toggleInspector', window.innerWidth >= 1500]
     ]) {
-      const single = narrowAI.matches && byId('assistant')?.hidden === false;
-      const open = compact.matches ? drawer === id : single ? sidePanel === id : (prefs[id] ?? defaultOpen);
+      const open = single === null ? (prefs[id] ?? defaultOpen) : single === id;
       byId(id).hidden = !open;
       byId(toggle).setAttribute('aria-expanded', String(open));
     }
     document.querySelector('.panel-shade').hidden = !compact.matches || !drawer;
     root.Board.scheduleResize();
-    root.Canvas.render();
+    // 面板只改变可用空间，已有节点可复用，避免滚动和选区闪烁。
+    root.Canvas.layout();
   }
 
   function setMode(mode) {
+    if (compact.matches && mode === 'split') mode='graph';
     if (compact.matches) prefs.smallMode = mode;
     else prefs.mode = mode;
     drawer = '';
@@ -46,7 +56,8 @@
 
   function panel(id, open) {
     if (compact.matches) drawer = open ? id : '';
-    else if (narrowAI.matches && byId('assistant')?.hidden === false) sidePanel = open ? id : '';
+    else if (assistantCompact(prefs.mode || 'split')) sidePanel = open ? id : '';
+    else if (narrowSplit.matches && (prefs.mode || 'split') === 'split') splitPanel = open ? id : '';
     else { prefs[id] = open; remember(); }
     layout();
   }
@@ -115,6 +126,10 @@
   }
 
   function setSource(next) {
+    if (source !== next) {
+      prefs.source = next;
+      remember();
+    }
     source = next;
     const layers = next === 'layers';
     const open = next === 'open';
@@ -134,6 +149,11 @@
   function init() {
     try { prefs = JSON.parse(localStorage.getItem(prefsKey) || localStorage.getItem('modui.workspace.v1')) || {}; } catch { prefs = {}; }
     const config=document.documentElement.dataset;
+    // 为全新工作区打开图板。已保存的视图、启动偏好和旧工程保持原样。
+    if (root.Store.firstRun && !prefs.mode && !prefs.smallMode && !config.accountLayout) {
+      prefs.mode = prefs.smallMode = 'board';
+      remember();
+    }
     const avatar=byId('accountAvatar');
     if(avatar){
       const name=decodeURIComponent(config.displayName||'');
@@ -146,7 +166,7 @@
     }
     document.querySelectorAll('button[data-mode]').forEach(button => {
       const activate = () => {
-        if (button.getAttribute('aria-pressed') !== 'true') setMode(button.dataset.mode);
+        if (button.getAttribute('aria-pressed') !== 'true' || drawer || !byId('preview').hidden) setMode(button.dataset.mode);
       };
       button.addEventListener('click', activate);
       button.addEventListener('pointerup', e => {
@@ -177,8 +197,9 @@
     };
     compact.addEventListener('change', () => { drawer = ''; layout(); });
     narrowAI.addEventListener('change', () => { sidePanel = ''; layout(); });
+    narrowSplit.addEventListener('change', () => { splitPanel = null; layout(); });
     root.OpenShelf.mount(byId('openShelf'), root.Board.placeOpenComponent);
-    setSource('open');
+    setSource(['open','library','layers','background'].includes(prefs.source) ? prefs.source : 'open');
     root.Store.on('change', renderLayers);
     root.Store.on('select', syncSelection);
     layout();

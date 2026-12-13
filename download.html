@@ -1,17 +1,103 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow"><title>下载积木 UI · Windows 试用版</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>下载积木 UI · Windows 试用版</title>
+<link rel="icon" type="image/svg+xml" href="assets/brand.svg">
+<link rel="stylesheet" href="assets/css/tokens.css?v=1.11.0">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f5f7fc;color:#19273d;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif}main{width:min(680px,92%);margin:clamp(30px,11vh,120px) auto}header,.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{font-size:21px;font-weight:650}
-i{width:42px;height:42px;display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:7px;border-radius:11px;background:#365dde;transform:rotate(-5deg)}b{background:#fff;border-radius:3px}b:nth-child(2),b:nth-child(3){opacity:.6}
-h1{font-size:clamp(32px,5vw,44px);line-height:1.25;margin:44px 0 14px;letter-spacing:-1px}
-p{color:#495e7a}a{color:#2452c9;text-underline-offset:4px}.actions{margin:28px 0 12px}.actions a{display:inline-block;border-radius:10px;padding:11px 19px;background:#315add;color:white;font-weight:600;text-decoration:none}.actions a+a{color:#2348a8;background:#e5ecff}small{color:#556781}section{margin-top:36px;border-top:1px solid #cdd6e6;padding:18px 0;font-size:14px}code{display:block;overflow-wrap:anywhere;user-select:all;color:#394d6a;font-size:13px;margin:6px 0 16px}a:hover{filter:brightness(.9)}
-</style></head><body><main><header><i aria-hidden="true"><b></b><b></b><b></b><b></b></i>积木 UI</header>
-<h1>Windows 桌面试用版</h1>
-<p>拖放组件、组合页面、预览动效。桌面版可连接本机 AI 客户端和自定义模型，新增 DeepSeek V4 Pro 和 V4.1 Flash 选项。也可以直接打开网页版试用编辑器。</p>
-<div class="actions"><a id="download" href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/download/v1.10.1/JimuUI-Local-Setup.exe">下载 Windows 安装包 ↓</a><a href="./">在线试用</a></div>
-<small>v1.10.1 · Windows x64 · 3.32 MiB · 需要 WebView2 运行时</small>
-<section>安装包尚未进行数字签名。请核对来源和 SHA-256 校验值后再安装。
-<code>99bd10ce50bee5d04f2480a310278d9a37072d18541e5cff043cb4dfdae701e4</code><a href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/tag/v1.10.1">查看 GitHub 发布记录</a>
-<p>网页版的草稿保存在当前浏览器。换设备前，请从“文件”菜单另存工程 JSON，在另一端打开工程文件。</p></section>
-</main></body></html>
+* { box-sizing:border-box; }
+body { margin:0; background:var(--surface); color:var(--ink-900); font:16px/1.7 var(--font); }
+main,header { width:min(1180px,90%); margin:auto; }
+header,nav,.brand,.actions,.actions a { display:flex; align-items:center; }
+header { padding:20px 0; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); }
+.brand { gap:9px; font-size:20px; font-weight:700; color:var(--ink-900); }
+nav { gap:26px; font-size:14px; }
+a { color:var(--blue-600); text-decoration:none; }
+nav a { color:var(--ink-500); }
+a:hover { color:var(--blue-700); }
+a:focus-visible { outline:3px solid var(--blue-400); outline-offset:4px; border-radius:6px; }
+.hero { display:grid; grid-template-columns: minmax(355px, .83fr) minmax(0, 1.23fr); gap:clamp(30px,5.4vw,80px); align-items:center; padding:clamp(46px,8vh,90px) 0; }
+.version { color:var(--blue-600); font-weight:600; font-size:14px; }
+h1 { font-size:clamp(36px,3.85vw,52px); line-height:1.25; letter-spacing:-.035em; margin:12px 0 18px; }
+p { color:var(--ink-500); margin:0; text-wrap:pretty; }
+.actions { margin:28px 0 12px; gap:12px; flex-wrap:wrap; }
+.actions a { gap:8px; padding:0 19px; justify-content:center; height:48px; font-size:15px; color:var(--ink-700); font-weight:600; border-radius:10px; border:1px solid var(--line-strong); }
+.actions a:hover { background:var(--bg); }
+#download { color:white; background:var(--blue-600); border-color:transparent; box-shadow:0 3px 7px #513bc823; }
+#download:hover { background:var(--blue-700); }
+small { display:block; color:var(--ink-500); font-size:13px; }
+.preview { display:block; padding:clamp(12px,1.7vw,24px); border-radius:20px; background:linear-gradient(138deg,#f1f0ff,#e5e1ff 72%,#dcf4f2); }
+.preview img { width:100%; height:auto; display:block; border-radius:8px; box-shadow:0 8px 24px #33286514,0 1px 3px #261e5614; }
+.details { border-top:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr; gap:clamp(30px,6vw,90px); padding:32px 0 48px; font-size:14px; }
+article { min-width:0; }
+h2 { font-size:17px; margin:0 0 8px; }
+code { display:block; font:13px/1.6 var(--mono); overflow-wrap:anywhere; user-select:all; color:var(--ink-700); background:var(--bg); padding:10px 12px; margin:10px 0; border-radius:8px; }
+article a { display:inline-block; margin-top:8px; }
+@media (max-width:870px) {
+  main,header { width:min(640px,90%); }
+  .hero,.details { grid-template-columns:1fr; gap:30px; }
+  .hero { padding:38px 0; }
+  h1 { font-size:clamp(31px,7vw,43px); }
+  .copy { max-width:520px; }
+}
+@media (max-width:540px) {
+  header { padding:14px 0; }
+  nav { gap:14px; font-size:13px; }
+  .brand { gap:5px; font-size:18px; }
+  .brand img { width:30px; height:30px; }
+  .hero { padding:29px 0; gap:24px; }
+  .copy p { font-size:15px; }
+  .actions { display:grid; grid-template-columns:1fr auto; margin-top:21px; gap:8px; }
+  .actions a { font-size:14px; padding:0 12px; gap:5px; }
+  .preview { border-radius:14px; }
+  .details { padding-top:24px; gap:20px; }
+}
+@media (max-width:360px) { .actions { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <a class="brand" href="./"><img src="assets/brand.svg" width="36" height="36" alt="">积木 UI</a>
+  <nav aria-label="相关页面">
+    <a href="resources.html">资源库</a>
+    <a href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/tag/v1.11.0">发布记录 ↗</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" aria-labelledby="title">
+    <div class="copy">
+      <div class="version">Windows 试用版 · v1.11.0</div>
+      <h1 id="title">积木 UI 桌面版</h1>
+      <p>在画板上拖放组件，切换双栏查看页面结构。桌面版还可以连接本机模型和自定义 API，在画板旁用对话调整排版。</p>
+      <div class="actions">
+        <a id="download" href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/download/v1.11.0/JimuUI-Local-Setup.exe">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+          下载 Windows 安装包
+        </a>
+        <a href="./">在线试用</a>
+      </div>
+      <small>Windows x64 · 3.33 MiB · 需要 WebView2 运行时</small>
+    </div>
+    <a class="preview" href="assets/workbench-preview.png?v=1.11.0" target="_blank" rel="noopener" title="查看大图">
+      <img src="assets/workbench-preview.png?v=1.11.0" width="1440" height="1000" alt="放大查看工作台截图，左侧为开源组件，中间是图板，右侧为设计工具">
+    </a>
+  </section>
+  <section class="details" aria-label="安装与使用说明">
+    <article>
+      <h2>在另一台设备继续编辑</h2>
+      <p>网页版草稿保存在当前浏览器。换设备或转到桌面版前，请在“文件”菜单选择“另存工程 JSON”，然后在新设备上选择“打开工程文件”。</p>
+      <a href="./">进入网页版工作台 →</a>
+    </article>
+    <article>
+      <h2>核对安装包</h2>
+      <p>试用版尚未进行数字签名。安装前请核对下载来源和 SHA-256 校验值。</p>
+      <code>cf5a19062858eb64a84ea4d2a766d6b21f4e5f68996bc875525a635cc9fc0604</code>
+    </article>
+  </section>
+</main>
+</body>
+</html>
