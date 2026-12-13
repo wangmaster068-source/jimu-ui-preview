@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品落地页示例</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}body{margin:0;font-family:"Inter","PingFang SC","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased;background:#F5F9FE}a{color:inherit}.pv-page{max-width:var(--page-max,1080px);margin:0 auto;padding:var(--page-pad,40px) 24px;display:flex;flex-direction:column;gap:var(--page-gap,28px)}.pv-h{margin:0;color:var(--ink);line-height:1.3;letter-spacing:-.015em}.pv-h1{font-size:clamp(30px,4.4vw,46px);font-weight:700;line-height:1.1;letter-spacing:-.03em;margin:0}.pv-h2{font-size:24px;font-weight:660}.pv-h3{font-size:18.5px;font-weight:650}.pv-h4{font-size:15px;font-weight:650}.pv-nav{display:flex;align-items:center;gap:22px;padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:calc(var(--radius) + 2px)}.pv-nav.is-sticky{position:sticky;top:10px;z-index:20;box-shadow:0 10px 28px rgba(20,58,105,.07)}.pv-nav-brand{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:650;white-space:nowrap}.pv-brand-mark{width:20px;height:20px;border-radius:6px;background:var(--accent);position:relative;flex:0 0 auto}.pv-brand-mark::after{content:"";position:absolute;inset:6px;background:#fff;border-radius:2px;opacity:.9}.pv-nav-links{display:flex;gap:20px;margin-left:auto}.pv-nav-links a{font-size:13px;color:var(--muted);text-decoration:none;white-space:nowrap}.pv-nav-links a:hover{color:var(--accent)}.pv-hero{padding:56px 40px;border-radius:calc(var(--radius) + 6px);display:flex;flex-direction:column;gap:16px}.pv-hero.tone-tint{background:var(--tint)}.pv-hero.tone-white{background:var(--surface);border:1px solid var(--line)}.pv-hero.tone-deep{background:var(--deep)}.pv-hero.is-center{align-items:center;text-align:center}.pv-hero.has-art{display:grid;grid-template-columns:1.05fr 1fr;align-items:center;gap:3%;padding:3.2% 4.5%}.pv-hero.has-art.tone-tint{background:linear-gradient(112deg,#f7f7ff 1%,var(--tint) 65%,#e3e0ff)}.pv-hero-copy{display:flex;flex-direction:column;min-width:0;gap:20px;align-items:flex-start;overflow-wrap:anywhere;container-type:inline-size}.pv-hero-copy .pv-h1{font-size:clamp(33px,10.8cqi,62px);font-weight:750;line-height:1.21;letter-spacing:-.04em;color:#1c193d;text-wrap:balance}.pv-hero-copy .pv-lead{font-size:clamp(15px,3.25cqi,18px);line-height:1.7;color:#585775;max-width:27em}.pv-hero-copy .pv-eyebrow{font-size:13px;border-radius:7px;letter-spacing:.05em}.pv-hero-copy .pv-btn{font-size:15px;min-height:44px;height:auto;padding:10px 24px;white-space:normal}.pv-hero.has-art.is-center{grid-template-columns:1fr;gap:16px;justify-items:center}.pv-hero.has-art.is-center .pv-hero-copy{width:100%;align-items:center}.pv-hero.has-art.is-center .pv-actions{justify-content:center}.pv-block-art{display:block;width:100%;max-width:560px;height:auto;min-width:0;justify-self:center}.pv-hero.tone-deep .pv-h1{color:#fff}.pv-hero.tone-deep .pv-lead{color:rgba(255,255,255,.76)}.pv-hero.tone-deep .pv-eyebrow{color:#fff;background:rgba(255,255,255,.14)}.pv-hero.tone-deep .pv-btn-ghost{background:transparent;border-color:rgba(255,255,255,.3);color:#fff}.pv-eyebrow{display:inline-flex;align-items:center;font-size:11.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:rgba(47,125,246,.09);padding:5px 11px;border-radius:999px;width:fit-content}.pv-hero.tone-deep .pv-eyebrow,.pv-hero .pv-eyebrow{background:color-mix(in srgb,var(--accent) 10%,transparent)}.pv-lead{margin:0;font-size:15px;line-height:1.75;color:var(--muted);max-width:52ch}.pv-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}.pv-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:calc(var(--radius) * .68);font-weight:600;text-decoration:none;cursor:pointer;border:1px solid transparent;transition:transform .15s ease,box-shadow .15s ease,background .15s ease;font-family:inherit;text-align:center;white-space:nowrap}.pv-btn:hover{transform:translateY(-1px)}.pv-btn-sm{height:32px;padding:0 13px;font-size:12.5px}.pv-btn-md{height:38px;padding:0 17px;font-size:13.5px}.pv-btn-lg{height:44px;padding:0 22px;font-size:14px}.pv-btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 16px color-mix(in srgb,var(--accent) 26%,transparent)}.pv-btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}.pv-btn-ghost:hover{background:var(--tint)}.pv-btn-quiet{background:transparent;color:var(--accent);padding-left:4px;padding-right:4px}.pv-btn-danger{background:#E4574C;color:#fff}.pv-btn-wrap.is-full .pv-btn{width:100%}.pv-section{display:block}.pv-sec-inner{display:flex;flex-direction:column;gap:18px}.pv-sec-head{display:flex;flex-direction:column;gap:6px}.pv-sec-title{margin:0;font-size:22px;font-weight:660;letter-spacing:-.02em}.pv-sec-sub{margin:0;font-size:13.5px;color:var(--muted)}.pv-flow{display:flex;flex-direction:column;gap:var(--gap,16px);padding:var(--pad,0)}.pv-flow.is-row{flex-direction:row;flex-wrap:wrap;align-items:center}.pv-section.pv-panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}.pv-section.pv-tint{background:var(--tint);border-radius:var(--radius);padding:24px}.pv-grid{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:var(--gap,16px)}.pv-grid.is-equal > *{height:100%}.pv-grid.is-equal .pv-card{height:100%}.pv-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:var(--pad,20px);display:flex;flex-direction:column;gap:8px}.pv-card.is-hover{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}.pv-card.is-hover:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(20,58,105,.09);border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}.pv-glyph{width:30px;height:30px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);margin-bottom:2px}.pv-card-title{margin:0;font-size:15.5px;font-weight:650;line-height:1.4}.pv-card-desc{margin:0;font-size:13px;line-height:1.7;color:var(--muted)}.pv-card-body{margin-top:4px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}.pv-text{margin:0;line-height:1.8}.pv-text.tone-ink{color:var(--ink)}.pv-text.tone-muted{color:var(--muted)}.pv-text.tone-accent{color:var(--accent)}.pv-figure{margin:0;display:flex;flex-direction:column;gap:6px}.pv-media{width:100%;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:color-mix(in srgb,var(--accent) 62%,#fff);position:relative;overflow:hidden;border:1px solid var(--line)}.ratio-16-9{aspect-ratio:16/9}.ratio-4-3{aspect-ratio:4/3}.ratio-1-1{aspect-ratio:1/1}.ratio-3-4{aspect-ratio:3/4}.ratio-21-9{aspect-ratio:21/9}.pv-media.tone-soft{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 15%,#fff),color-mix(in srgb,var(--accent) 4%,#fff))}.pv-media.tone-line{background:repeating-linear-gradient(135deg,#FBFDFF,#FBFDFF 10px,#F0F6FF 10px,#F0F6FF 20px)}.pv-media.tone-solid{background:#EFF4FA}.pv-cap{font-size:11.5px;color:var(--muted);margin:0}.pv-badge{display:inline-flex;align-items:center;font-size:11px;font-weight:650;padding:3px 9px;border-radius:999px;line-height:1.6;width:fit-content}.pv-badge.tone-blue{background:#EAF2FF;color:#1A61D4}.pv-badge.tone-green{background:#E7F7F0;color:#1E855C}.pv-badge.tone-amber{background:#FFF4E2;color:#A2681A}.pv-badge.tone-gray{background:#F1F4F8;color:#5D7896}.pv-badge.tone-red{background:#FDEDEC;color:#B4382E}.pv-divider{border:0;border-top:1px solid var(--line)}.pv-divider.is-dashed{border-top-style:dashed}.pv-divider.is-dotted{border-top-style:dotted}.pv-quote{margin:0;padding:4px 0 4px 16px;border-left:3px solid var(--accent);display:flex;flex-direction:column;gap:8px}.pv-quote p{margin:0;font-size:14.5px;line-height:1.75;color:var(--ink)}.pv-quote cite{font-style:normal;font-size:12px;color:var(--muted)}.pv-list{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;color:var(--ink)}.pv-list li{padding:8px 0;line-height:1.65}.pv-list.is-divided li + li{border-top:1px solid var(--line)}.pv-list.is-numbered{counter-reset:n}.pv-list.is-numbered li{counter-increment:n;display:flex;gap:10px;align-items:flex-start}.pv-list.is-numbered li::before{content:counter(n);flex:0 0 20px;height:20px;border-radius:6px;background:var(--tint);color:var(--accent);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}.pv-list.is-check li{position:relative;padding-left:26px}.pv-list.is-check li::before{content:"";position:absolute;left:1px;top:14px;width:13px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}.pv-stat{display:flex;flex-direction:column;gap:2px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}.pv-stat-value{font-size:32px;font-weight:700;letter-spacing:-.03em;color:var(--accent);line-height:1.25}.pv-stat-label{font-size:13px;font-weight:650;color:var(--ink)}.pv-stat-note{font-size:11.5px;color:var(--muted)}.pv-form{display:flex;flex-direction:column;gap:14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px}.pv-form-title{margin:0;font-size:17px;font-weight:660}.pv-form-desc{margin:0;font-size:12.5px;color:var(--muted)}.pv-form-fields{display:flex;flex-direction:column;gap:12px}.pv-form-fields.is-row{flex-direction:row;flex-wrap:wrap}.pv-form-fields.is-row > *{flex:1 1 190px}.pv-form-foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pv-form-note{font-size:11.5px;color:var(--muted)}.pv-field{display:flex;flex-direction:column;gap:5px}.pv-label{font-size:12px;font-weight:600;color:var(--ink)}.pv-req{font-style:normal;color:#E4574C;margin-left:2px}.pv-input{height:38px;width:100%;border:1px solid var(--line);border-radius:calc(var(--radius) * .6);padding:0 11px;font-size:13px;font-family:inherit;color:var(--ink);background:#fff;outline:none}.pv-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent)}.pv-select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8FA6BE 50%),linear-gradient(135deg,#8FA6BE 50%,transparent 50%);background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}.pv-hint{font-size:11px;color:var(--muted)}.pv-switch-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0}.pv-switch-row .pv-hint{display:block;margin-top:2px}.pv-toggle{width:36px;height:20px;border-radius:999px;background:#DFE7F1;position:relative;flex:0 0 auto;display:inline-block}.pv-toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .16s ease;box-shadow:0 1px 2px rgba(0,0,0,.2)}.pv-switch-row{position:relative;cursor:pointer}.pv-switch-control{position:absolute;width:1px;height:1px;clip-path:inset(50%)}.pv-switch-control:focus-visible + .pv-toggle{outline:2px solid var(--accent);outline-offset:3px}.pv-switch-control:checked + .pv-toggle{background:var(--accent)}[data-jimu-id][hidden],.jimu-status[hidden]{display:none!important}[data-jimu-id]{scroll-margin-block-start:84px}[data-jimu-click]{cursor:pointer}[data-jimu-click]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}[data-jimu-id][aria-busy=true]{cursor:progress;opacity:.72}.jimu-status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#242537;color:white;font:14px/1.55 system-ui,sans-serif;padding:11px 19px;border-radius:11px;max-width:min(520px,90vw);overflow-wrap:anywhere;z-index:2147483647;box-shadow:0 6px 24px #0002}.jimu-status[data-error=true]{background:#a72e47}.pv-switch-control:checked + .pv-toggle::after{transform:translateX(16px)}.pv-footer{display:flex;flex-direction:column;gap:14px;padding:24px 4px 8px;border-top:1px solid var(--line)}.pv-footer-main{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}.pv-footer-brand{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);flex-wrap:wrap}.pv-footer-brand b{color:var(--ink);font-weight:650;font-size:14px}.pv-footer-links{display:flex;gap:18px;flex-wrap:wrap}.pv-footer-links a{font-size:12px;color:var(--muted);text-decoration:none}.pv-footer-copy{font-size:11.5px;color:#96A9BE}@media (max-width:760px){.pv-page{padding:var(--page-pad,40px) 16px}.pv-nav{padding:10px 12px;gap:12px;position:static}.pv-nav-links{display:none}.pv-hero{padding:36px 22px}.pv-hero.has-art{grid-template-columns:1fr;gap:14px;padding:28px 20px 14px}.pv-hero-copy{width:100%;gap:14px}.pv-hero-copy .pv-btn{padding:8px 16px;font-size:14px}.pv-block-art{max-width:295px}.pv-grid{grid-template-columns:1fr}.pv-section.pv-panel,.pv-section.pv-tint,.pv-form{padding:18px}.pv-footer-main{flex-direction:column}.pv-flow.is-row{flex-direction:column;align-items:stretch}}
+.jx-box{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;color:var(--ink);overflow-wrap:anywhere}
+.jx-box p{margin:8px 0 0;color:var(--muted);line-height:1.6}
+.jx-faq summary{cursor:pointer;font-weight:650}.jx-faq summary::marker{color:var(--accent)}
+.jx-timeline{list-style:none;margin:16px 0 0;padding:0}.jx-timeline li{position:relative;padding:0 0 18px 22px;margin-left:5px;border-left:2px solid var(--line)}.jx-timeline li:last-child{border-color:transparent;padding-bottom:0}.jx-timeline li::before{content:"";position:absolute;left:-6px;top:.38em;width:10px;height:10px;border-radius:50%;background:var(--accent)}
+.jx-meter,.jx-profile,.jx-note,.jx-wait{display:flex;align-items:center;gap:14px}.jx-meter{justify-content:space-between}.jx-meter b{color:var(--accent)}.jx-box progress{display:block;width:100%;height:10px;margin-top:14px;border:none;border-radius:6px;overflow:hidden;accent-color:var(--accent)}.jx-box progress::-webkit-progress-bar{background:var(--tint)}.jx-box progress::-webkit-progress-value{background:var(--accent)}
+.jx-note{align-items:flex-start;border-inline-start:4px solid var(--accent)}.jx-note>span{font-size:1.6em}.jx-profile>span{display:grid;place-items:center;min-width:44px;height:44px;border-radius:50%;background:var(--tint);color:var(--accent);font-size:20px}
+.jx-wait{color:var(--muted)}.jx-wait span{display:flex;gap:4px}.jx-wait i{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.jx-skeleton i{display:block;height:12px;border-radius:6px;background:linear-gradient(110deg,var(--line) 25%,var(--tint) 45%,var(--line) 65%);background-size:200% 100%}.jx-skeleton i+i{margin-top:10px}.jx-skeleton i:last-child{width:65%}
+@media (prefers-reduced-motion:no-preference){.jx-fade{animation:jx-fade var(--jx-time) ease-out}.jx-rise{animation:jx-rise var(--jx-time) ease-out}.jx-pop{animation:jx-pop var(--jx-time) ease-out}.jx-lift{transition:transform var(--jx-time) ease}.jx-lift:hover,.jx-lift:focus-within{transform:translateY(-4px)}.jx-wait i{animation:jx-dot var(--jx-time) ease-in-out infinite}.jx-wait i:nth-child(2){animation-delay:calc(var(--jx-time) * .15)}.jx-wait i:nth-child(3){animation-delay:calc(var(--jx-time) * .3)}.jx-skeleton i{animation:jx-sweep 1.8s linear infinite}}
+@keyframes jx-fade{from{opacity:.15}to{opacity:1}}@keyframes jx-rise{from{opacity:.2;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes jx-pop{from{opacity:.3;transform:scale(.96)}to{opacity:1;transform:none}}@keyframes jx-dot{50%{transform:translateY(-3px)}}@keyframes jx-sweep{from{background-position:200% 0}to{background-position:0 0}}
+@media print{.jx-motion,.jx-wait i,.jx-skeleton i{animation:none!important;transform:none!important}}
+/*!
+Bootstrap v5.3.3
+The MIT License (MIT)
+
+Copyright (c) 2011-2024 The Bootstrap Authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+*/
+/*!
+Heroicons
+MIT License
+
+Copyright (c) Tailwind Labs, Inc.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*!
+Microsoft Fluent Emoji
+MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+*/
+/*!
+Radix Colors 3.0.0
+MIT License
+
+Copyright (c) 2021 Radix
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+/*! Uiverse Galaxy
+MIT License
+
+Copyright (c) 2023 Uiverse.io
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+*/
+.jimu-spinner-grow,
+.jimu-spinner-border {
+  display: inline-block;
+  width: var(--bs-spinner-width);
+  height: var(--bs-spinner-height);
+  vertical-align: var(--bs-spinner-vertical-align);
+  border-radius: 50%;
+  animation: var(--bs-spinner-animation-speed) linear infinite var(--bs-spinner-animation-name);
+}
+
+@keyframes jimu-spinner-border {
+  to {
+    transform: rotate(360deg) /* rtl:ignore */;
+  }
+}
+.jimu-spinner-border {
+  --bs-spinner-width: 2rem;
+  --bs-spinner-height: 2rem;
+  --bs-spinner-vertical-align: -0.125em;
+  --bs-spinner-border-width: 0.25em;
+  --bs-spinner-animation-speed: 0.75s;
+  --bs-spinner-animation-name: jimu-spinner-border;
+  border: var(--bs-spinner-border-width) solid currentcolor;
+  border-right-color: transparent;
+}
+
+.jimu-spinner-border-sm {
+  --bs-spinner-width: 1rem;
+  --bs-spinner-height: 1rem;
+  --bs-spinner-border-width: 0.2em;
+}
+
+@keyframes jimu-spinner-grow {
+  0% {
+    transform: scale(0);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+}
+.jimu-spinner-grow {
+  --bs-spinner-width: 2rem;
+  --bs-spinner-height: 2rem;
+  --bs-spinner-vertical-align: -0.125em;
+  --bs-spinner-animation-speed: 0.75s;
+  --bs-spinner-animation-name: jimu-spinner-grow;
+  background-color: currentcolor;
+  opacity: 0;
+}
+
+.jimu-spinner-grow-sm {
+  --bs-spinner-width: 1rem;
+  --bs-spinner-height: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jimu-spinner-border,
+  .jimu-spinner-grow {
+    --bs-spinner-animation-speed: 1.5s;
+  }
+}
+
+.jimu-alert {
+  --bs-alert-bg: transparent;
+  --bs-alert-padding-x: 1rem;
+  --bs-alert-padding-y: 1rem;
+  --bs-alert-margin-bottom: 1rem;
+  --bs-alert-color: inherit;
+  --bs-alert-border-color: transparent;
+  --bs-alert-border: var(--bs-border-width) solid var(--bs-alert-border-color);
+  --bs-alert-border-radius: var(--bs-border-radius);
+  --bs-alert-link-color: inherit;
+  position: relative;
+  padding: var(--bs-alert-padding-y) var(--bs-alert-padding-x);
+  margin-bottom: var(--bs-alert-margin-bottom);
+  color: var(--bs-alert-color);
+  background-color: var(--bs-alert-bg);
+  border: var(--bs-alert-border);
+  border-radius: var(--bs-alert-border-radius);
+}
+.jimu-alert-primary {
+  --bs-alert-color: var(--bs-primary-text-emphasis);
+  --bs-alert-bg: var(--bs-primary-bg-subtle);
+  --bs-alert-border-color: var(--bs-primary-border-subtle);
+  --bs-alert-link-color: var(--bs-primary-text-emphasis);
+}
+.jimu-alert-success {
+  --bs-alert-color: var(--bs-success-text-emphasis);
+  --bs-alert-bg: var(--bs-success-bg-subtle);
+  --bs-alert-border-color: var(--bs-success-border-subtle);
+  --bs-alert-link-color: var(--bs-success-text-emphasis);
+}
+.jimu-alert-warning {
+  --bs-alert-color: var(--bs-warning-text-emphasis);
+  --bs-alert-bg: var(--bs-warning-bg-subtle);
+  --bs-alert-border-color: var(--bs-warning-border-subtle);
+  --bs-alert-link-color: var(--bs-warning-text-emphasis);
+}
+.jimu-alert{--bs-border-width:1px;--bs-border-radius:var(--radius, 8px);--bs-primary-text-emphasis:#052c65;--bs-primary-bg-subtle:#cfe2ff;--bs-primary-border-subtle:#9ec5fe;--bs-success-text-emphasis:#0a3622;--bs-success-bg-subtle:#d1e7dd;--bs-success-border-subtle:#a3cfbb;--bs-warning-text-emphasis:#664d03;--bs-warning-bg-subtle:#fff3cd;--bs-warning-border-subtle:#ffe69c;margin-bottom:0}
+@media(prefers-reduced-motion:reduce){.jimu-spinner-grow,.jimu-spinner-border{animation:none;opacity:1}}
+.os-icon svg{width:24px;height:24px}.os-emoji svg{width:44px;height:44px}.os-scale{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));margin:12px 0 6px;border-radius:5px;overflow:hidden}.os-scale span{height:26px}.jx-note:has(.os-emoji){align-items:center}
+.studio-size{box-sizing:border-box;position:relative}.studio-size> :first-child{max-width:100%}.studio-size[style*="height:"]>:first-child{min-height:100%}.studio-scene{position:relative;isolation:isolate;overflow:clip;min-height:320px}.studio-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.studio-bg img,.studio-bg video{width:100%;height:100%;display:block}.studio-bg.bg-wash,.studio-bg.bg-drift:empty,.studio-bg.bg-pulse:empty{background:linear-gradient(120deg,#c1d6ed,#c6ead8,#ded0ef);background-size:220% 220%}.studio-bg.bg-wash:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#8ebbe155,transparent,#a399df77);background-size:220% 220%}@media(prefers-reduced-motion:no-preference){.bg-drift{animation:studioDrift var(--bg-period) ease-in-out infinite alternate}.bg-pulse{animation:studioPulse var(--bg-period) ease-in-out infinite alternate}.bg-wash,.bg-wash:after{animation:studioWash var(--bg-period) ease-in-out infinite alternate}}@keyframes studioDrift{from{transform:scale(1.14) translateX(-3%)}to{transform:scale(1.14) translateX(3%)}}@keyframes studioPulse{to{transform:scale(1.12)}}@keyframes studioWash{to{background-position:100% 100%}}
+
+/*  */
+</style>
+</head>
+<body style="background:#FFFFFF;--accent:#6046d9;--surface:#FFFFFF;--ink:#0E2038;--muted:#5D7896;--line:#E3EBF5;--radius:14px;--gap:20px;--tint:#EDEBFF;--deep:#262044">
+<div data-jimu-id="n_page" data-jimu-type="page" class="pv-page" style="--page-max:1280px;--page-pad:32px;--page-gap:24px"><header data-jimu-id="n_nav" data-jimu-type="navbar" class="pv-nav is-sticky"><div class="pv-nav-brand"><span class="pv-brand-mark"></span>积木 UI</div><nav class="pv-nav-links"><a>产品</a><a>搭建步骤</a></nav><a class="pv-btn pv-btn-primary pv-btn-sm">体验交互</a></header><section data-jimu-id="n_hero" data-jimu-type="hero" class="pv-hero tone-tint is-left has-art"><div class="pv-hero-copy"><span class="pv-eyebrow">积木 UI · 模块化设计</span><h1 class="pv-h1">像搭积木一样，设计你的网页</h1><p class="pv-lead">拖入组件，调整布局，实时预览。把你的设计导出为可以直接使用的网页。</p><div class="pv-actions"><a class="pv-btn pv-btn-primary pv-btn-lg">查看步骤</a><a class="pv-btn pv-btn-ghost pv-btn-lg">展开或收起示例</a></div></div><svg xmlns="http://www.w3.org/2000/svg" class="pv-block-art" viewBox="0 0 520 412" aria-hidden="true">
+      <defs><linearGradient id="brick-n_hero-baseTop" x2="0.7" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f5f2ff"/></linearGradient><linearGradient id="brick-n_hero-baseL" x2="0.7" y2="1"><stop offset="0" stop-color="#f0edff"/><stop offset="1" stop-color="#cec7ff"/></linearGradient><linearGradient id="brick-n_hero-baseR" x2="0.7" y2="1"><stop offset="0" stop-color="#cec7ff"/><stop offset="1" stop-color="#a497ec"/></linearGradient><linearGradient id="brick-n_hero-baseStud" x2="0.7" y2="1"><stop offset="0" stop-color="#f0edff"/><stop offset="0.5" stop-color="#cec7ff"/><stop offset="1" stop-color="#a497ec"/></linearGradient><linearGradient id="brick-n_hero-violetTop" x2="0.7" y2="1"><stop offset="0" stop-color="#c9bcff"/><stop offset="1" stop-color="#9375ff"/></linearGradient><linearGradient id="brick-n_hero-violetL" x2="0.7" y2="1"><stop offset="0" stop-color="#a48afe"/><stop offset="1" stop-color="#7754ee"/></linearGradient><linearGradient id="brick-n_hero-violetR" x2="0.7" y2="1"><stop offset="0" stop-color="#7754ee"/><stop offset="1" stop-color="#4122b7"/></linearGradient><linearGradient id="brick-n_hero-violetStud" x2="0.7" y2="1"><stop offset="0" stop-color="#a48afe"/><stop offset="0.5" stop-color="#7754ee"/><stop offset="1" stop-color="#4122b7"/></linearGradient><linearGradient id="brick-n_hero-mintTop" x2="0.7" y2="1"><stop offset="0" stop-color="#dbfff8"/><stop offset="1" stop-color="#86ede3"/></linearGradient><linearGradient id="brick-n_hero-mintL" x2="0.7" y2="1"><stop offset="0" stop-color="#82ece6"/><stop offset="1" stop-color="#41ceca"/></linearGradient><linearGradient id="brick-n_hero-mintR" x2="0.7" y2="1"><stop offset="0" stop-color="#41ceca"/><stop offset="1" stop-color="#159daa"/></linearGradient><linearGradient id="brick-n_hero-mintStud" x2="0.7" y2="1"><stop offset="0" stop-color="#82ece6"/><stop offset="0.5" stop-color="#41ceca"/><stop offset="1" stop-color="#159daa"/></linearGradient><linearGradient id="brick-n_hero-pearlTop" x2="0.7" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#f0edff"/></linearGradient><linearGradient id="brick-n_hero-pearlL" x2="0.7" y2="1"><stop offset="0" stop-color="#faf9ff"/><stop offset="1" stop-color="#dad4fa"/></linearGradient><linearGradient id="brick-n_hero-pearlR" x2="0.7" y2="1"><stop offset="0" stop-color="#dad4fa"/><stop offset="1" stop-color="#a39ce0"/></linearGradient><linearGradient id="brick-n_hero-pearlStud" x2="0.7" y2="1"><stop offset="0" stop-color="#faf9ff"/><stop offset="0.5" stop-color="#dad4fa"/><stop offset="1" stop-color="#a39ce0"/></linearGradient><linearGradient id="brick-n_hero-irisTop" x2="0.7" y2="1"><stop offset="0" stop-color="#e6e2ff"/><stop offset="1" stop-color="#b9aeff"/></linearGradient><linearGradient id="brick-n_hero-irisL" x2="0.7" y2="1"><stop offset="0" stop-color="#c3b7ff"/><stop offset="1" stop-color="#9e8bf9"/></linearGradient><linearGradient id="brick-n_hero-irisR" x2="0.7" y2="1"><stop offset="0" stop-color="#9e8bf9"/><stop offset="1" stop-color="#6e55e9"/></linearGradient><linearGradient id="brick-n_hero-irisStud" x2="0.7" y2="1"><stop offset="0" stop-color="#c3b7ff"/><stop offset="0.5" stop-color="#9e8bf9"/><stop offset="1" stop-color="#6e55e9"/></linearGradient><radialGradient id="brick-n_hero-shade"><stop stop-color="#443495" stop-opacity=".38"/><stop offset="1" stop-color="#584ea5" stop-opacity="0"/></radialGradient></defs>
+      <g fill="none" stroke="#afa6ef" stroke-width="1.25" stroke-dasharray="4 6">
+        <path d="m22 215 229-121q9-5 18 0l229 121q8 5 0 10L269 346q-9 5-18 0L22 225q-8-5 0-10Z"/>
+        <path d="M86 251V114l74-39M424 251V92l-46-25"/>
+      </g>
+      <ellipse cx="270" cy="300" rx="237" ry="112" fill="url(#brick-n_hero-shade)"/>
+      <g transform="translate(260 253) scale(2.01)">
+        <ellipse cy="17" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-baseL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v8q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-baseR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v8q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-baseTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+
+      </g>
+      <path d="m92 244 168 88 168-88-168-88Z" fill="none" stroke="#b9b2ed" stroke-dasharray="5 4"/>
+      <g transform="translate(260 163) scale(0.93)">
+        <ellipse cy="53" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-irisL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v44q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-irisR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v44q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-irisTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+        <g transform="translate(0 -21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(-42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(0 21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g>
+      </g>
+      <g transform="translate(159 203) scale(0.9)">
+        <ellipse cy="57" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-mintL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v48q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-mintR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v48q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-mintTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+        <g transform="translate(0 -21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-mintStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-mintTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-mintStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-mintTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(-42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-mintStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-mintTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(0 21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-mintStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-mintTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g>
+      </g>
+      <g transform="translate(360 191) scale(0.92)">
+        <ellipse cy="69" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-irisL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v60q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-irisR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v60q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-irisTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+        <g transform="translate(0 -21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(-42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(0 21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-irisStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-irisTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g>
+      </g>
+      <g transform="translate(260 249) scale(0.94)">
+        <ellipse cy="62" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-pearlL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v53q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-pearlR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v53q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-pearlTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+
+      </g>
+      <path d="m232 235 56 29m0-29-56 29" stroke="#765dee" stroke-width="11" stroke-linecap="round"/>
+      <path d="M260 179v-45M172 168v-72M348 168v-72" stroke="#8a7ee7" fill="none" stroke-width="1.6" stroke-dasharray="3 5"/>
+      <g transform="translate(260 79) scale(1.04)">
+        <ellipse cy="75" rx="115" ry="56" fill="url(#brick-n_hero-shade)"/>
+        <path transform="scale(1 1)" fill="url(#brick-n_hero-violetL)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v66q-5 0-11-3l-80-42q-5-3-5-9Z"/><path transform="scale(-1 1)" fill="url(#brick-n_hero-violetR)"
+        d="M-96 0Q-96 2-91 5L-11 47Q-5 50 .2 50v66q-5 0-11-3l-80-42q-5-3-5-9Z"/>
+        <path d="M-91-5-11-47Q0-53 11-47L91-5Q101 0 91 5L11 47Q0 53-11 47L-91 5Q-101 0-91-5Z" fill="url(#brick-n_hero-violetTop)" stroke="white" stroke-opacity=".45" stroke-width="1.5"/>
+        <g transform="translate(0 -21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-violetStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-violetTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-violetStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-violetTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(-42 0)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-violetStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-violetTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g><g transform="translate(0 21)">
+        <ellipse cy="2" rx="21" ry="11" fill="url(#brick-n_hero-shade)" opacity=".55"/>
+        <path d="M-16-7a16 8.1 0 0 0 32 0v6a16 8.1 0 0 1-32 0z" fill="url(#brick-n_hero-violetStud)"/>
+        <ellipse cy="-7" rx="16" ry="8.1" fill="url(#brick-n_hero-violetTop)" stroke="#fff" stroke-opacity=".5"/>
+      </g>
+      </g>
+      <g fill="#7056df"><path d="M114 66Q116 85 134 86Q116 88 114 106Q112 88 94 86Q112 85 114 66"/><path d="M409 274Q411 287 424 289Q411 291 409 304Q407 291 394 289Q407 287 409 274"/></g>
+      <circle cx="395" cy="85" r="7" fill="#43c9c4"/><circle cx="94" cy="279" r="4" fill="#a99bff"/>
+    </svg></section><section data-jimu-id="n_section" data-jimu-type="section" class="pv-section pv-plain"><div class="pv-sec-inner"><div class="pv-sec-head"><h2 class="pv-sec-title">从第一个模块开始</h2><p class="pv-sec-sub">用熟悉的拖放操作，搭建自己的页面。</p></div><div class="pv-flow" style="--gap:18px;--pad:8px"><div class="pv-scope" style="display:contents;--accent:#6046d9;--surface:#FFFFFF;--ink:#0E2038;--muted:#5D7896;--line:#E3EBF5;--radius:18px;--gap:20px;--tint:#EDEBFF;--deep:#262044"><div data-jimu-id="n_grid" data-jimu-type="grid" class="pv-grid is-equal" style="--cols:3;--gap:16px"><article data-jimu-id="n_card1" data-jimu-type="card" class="pv-card is-hover" style="--pad:20px"><div class="pv-glyph">01</div><h3 class="pv-card-title">拖放组件</h3><p class="pv-card-desc">选中组件就能编辑文案、尺寸和间距。</p><div class="pv-card-body"><span data-jimu-id="n_badge" data-jimu-type="badge" class="pv-badge tone-green">可复用</span></div></article><article data-jimu-id="n_card2" data-jimu-type="card" class="pv-card is-hover" style="--pad:20px"><div class="pv-glyph">02</div><h3 class="pv-card-title">连接层级</h3><p class="pv-card-desc">在构图中连接模块，图板会同步更新页面结构。</p></article><article data-jimu-id="n_card3" data-jimu-type="card" class="pv-card is-hover" style="--pad:20px"><div class="pv-glyph">03</div><h3 class="pv-card-title">统一样式</h3><p class="pv-card-desc">连接样式令牌，为整组组件设置颜色、圆角和间距。</p></article></div></div></div></div></section><footer data-jimu-id="n_footer" data-jimu-type="footer" class="pv-footer"><div class="pv-footer-main"><div class="pv-footer-brand"><span class="pv-brand-mark"></span><b>积木 UI</b><span>模块化界面构建台</span></div><div class="pv-footer-links"><a>返回顶部</a></div></div><div class="pv-footer-copy">© 2026 积木 UI · 让界面像积木一样可复用</div></footer></div>
+<script>
+// 积木 UI · 功能连接
+(function () {
+const Jimu = (function createJimuRuntime(preview) {
+  'use strict';
+  const nodes=new Map(Array.from(document.querySelectorAll('[data-jimu-id]'),el=>[el.dataset.jimuId,el]));
+  const slots=new Map();
+  const get=id=>nodes.get(id);
+  const type=el=>el?.dataset.jimuType;
+  const own=(el,selector)=>el && [...el.querySelectorAll(selector)].find(child=>child.closest('[data-jimu-id]')===el);
+  const field=el=>own(el,'input:not([type=hidden]),select,textarea');
+  const formOf=el=>el?.matches('form')?el:own(el,'form');
+  const labelSelectors={
+    button:'.pv-btn', heading:'.pv-h', text:'.pv-text', badge:'.pv-badge', stat:'.pv-stat-value',
+    quote:'.pv-quote p', card:'.pv-card-title', section:'.pv-sec-title', form:'.pv-form-title',
+    hero:'.pv-h1', profileCard:'strong', emojiNote:'strong', disclosure:'summary', timeline:'strong',
+    meterCard:'.jx-meter b', studioLetter:'.studio-letter', studioEmoji:'.studio-emoji'
+  };
+  function textNode(el) {
+    const selector=labelSelectors[type(el)];
+    if (selector) {
+      if (el.matches(selector)) return el;
+      const part=own(el,selector);
+      if (part) return part;
+    }
+    if (el?.classList.contains('studio-size')) return el.firstElementChild;
+    return el;
+  }
+  function readControl(input) {
+    if (!input || ['password','hidden','file'].includes(input.type)) return '';
+    if (input.type==='checkbox' || input.type==='radio') return String(input.checked);
+    return String(input.value ?? '');
+  }
+  function value(id) {
+    const el=get(id);
+    if (!el) return '';
+    const input=field(el);
+    if (input) return readControl(input);
+    const target=textNode(el);
+    return target?.textContent.trim() || '';
+  }
+  function formData(form) {
+    const data=Object.create(null);
+    for (const input of form.querySelectorAll('input,select,textarea')) {
+      if (input.disabled || input.matches(':disabled') ||
+        ['hidden','password','file','submit','button','reset','image'].includes(input.type)) continue;
+      if (input.type==='radio' && !input.checked) continue;
+      const key=input.getAttribute('name')?.trim() || input.closest('[data-jimu-id]')?.dataset.jimuId;
+      if (!key || ['__proto__','constructor','prototype'].includes(key)) continue;
+      const v=input.type==='checkbox'?input.checked:input.value;
+      if (Object.hasOwn(data,key)) data[key]=[].concat(data[key],v);
+      else data[key]=v;
+    }
+    return data;
+  }
+  function write(el,raw) {
+    const str=String(raw ?? '');
+    if (type(el)==='input') {
+      const input=field(el);
+      if (input && input.type!=='password') input.value=str;
+    } else if (type(el)==='meterCard') {
+      const n=Math.max(0,Math.min(100,Number.parseFloat(str)||0));
+      const progress=own(el,'progress');
+      if (progress) progress.value=n;
+      textNode(el).textContent=n+'%';
+    } else if (type(el)==='loadingDots') {
+      const wrap=own(el,'.jx-wait') || el;
+      if (wrap.lastChild?.nodeType===3) wrap.lastChild.nodeValue=str;
+      else wrap.append(document.createTextNode(str));
+    } else {
+      const target=textNode(el);
+      if (!target || target.querySelector('[data-jimu-id]')) throw new Error('目标没有可写文字');
+      target.textContent=str;
+    }
+  }
+  let message, hideTimer;
+  function notify(text,bad=false) {
+    if (!message) {
+      message=document.createElement('div');
+      message.className='jimu-status';
+      message.setAttribute('role','status');
+      message.setAttribute('aria-live','polite');
+      document.body.appendChild(message);
+    }
+    message.textContent=text;
+    message.hidden=false;
+    message.dataset.error=String(bad);
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>message.hidden=true,3300);
+  }
+  function log(id,event,action,status) {
+    if (preview && window.parent!==window)
+      window.parent.postMessage({kind:'jimu:trace',id,event,action,status},'*');
+  }
+  function substitute(text,current) {
+    return String(text || '').replace(/\{\{\s*([\w.:-]+)\s*\}\}/g,(_,name)=>name==='value'?current:value(name));
+  }
+  function control(el,event) {
+    if (event.startsWith('control:')) return el.querySelectorAll('button,a,[role=button]')[Number(event.slice(8))-1];
+    if (event==='primary') return own(el,'.pv-btn-primary');
+    if (event==='secondary') return own(el,'.pv-btn-ghost');
+    if (event==='cta') return own(el,'.pv-nav .pv-btn');
+    if (event.startsWith('item:')) return el.querySelectorAll('.pv-nav-links a,.pv-footer-links a')[Number(event.slice(5))-1];
+    if (event==='submit') return formOf(el);
+    if (event==='toggle') return el.matches('details')?el:own(el,'details');
+    if (event==='click' && type(el)==='button') return own(el,'.pv-btn');
+    if (event==='click' && ['switch','input','select'].includes(type(el))) return field(el);
+    return el;
+  }
+  function eventType(key) {
+    if (key==='enter') return 'keydown';
+    return ['input','change','submit','dblclick','toggle'].includes(key)?key:'click';
+  }
+  function eventValue(id,e) {
+    const input=e?.target;
+    if (input?.matches('input,textarea,select')) return readControl(input);
+    if (input?.matches('details')) return String(input.open);
+    if (input?.closest('.pv-nav-links a,.pv-footer-links a,.pv-btn')) return input.closest('a,button')?.textContent.trim() || '';
+    return value(id);
+  }
+
+  async function request(rule,form) {
+    const url=new URL(rule.value,location.href);
+    if (!['https:','http:'].includes(url.protocol) || url.username || url.password)
+      throw new Error('请为 API 使用完整的 HTTP(S) 地址，或将网页部署后使用相对路径');
+    const controller=new AbortController();
+    const timer=setTimeout(()=>controller.abort(),15000);
+    try {
+      const opts={method:rule.action==='post'?'POST':'GET',credentials:'omit',referrerPolicy:'no-referrer',
+        redirect:'error',signal:controller.signal,headers:{Accept:'application/json, text/plain'}};
+      if (rule.action==='post') {
+        opts.headers['Content-Type']='application/json';
+        opts.body=JSON.stringify(formData(form));
+      }
+      const response=await fetch(url,opts);
+      if (!response.ok) throw new Error('接口返回 HTTP '+response.status);
+      if (Number(response.headers.get('content-length')||0)>1048576) throw new Error('返回内容过大');
+      let content=await response.text();
+      if (content.length>1048576) throw new Error('返回内容过大');
+      if (rule.path) {
+        try { content=JSON.parse(content); } catch { throw new Error('接口未返回 JSON'); }
+        for (const k of rule.path.split('.')) {
+          if (content==null || !Object.hasOwn(content,k)) throw new Error('找不到返回字段 '+rule.path);
+          content=content[k];
+        }
+      }
+      return typeof content==='object'?JSON.stringify(content):String(content ?? '');
+    } catch (error) {
+      if (error.name==='AbortError') throw new Error('接口请求超时');
+      if (error instanceof TypeError) throw new Error('无法访问接口，请检查网络、地址和跨域设置');
+      throw error;
+    } finally { clearTimeout(timer); }
+  }
+
+  async function execute(rule,ctx) {
+    const {action,target}=rule, el=target && get(target);
+    const text=()=>substitute(rule.value,ctx.value);
+    if (target && !el) throw new Error('找不到目标模块');
+    if (preview && ['navigate','get','post','download','copy'].includes(action)) {
+      const label={navigate:'打开链接',get:'GET',post:'POST',download:'下载表单',copy:'复制内容'}[action];
+      const url=['navigate','get','post'].includes(action) ? ' · '+rule.value : '';
+      notify('预览已拦截'+label+url);
+      return 'preview';
+    }
+    switch(action) {
+      case 'show': case 'hide': case 'toggle': {
+        el.hidden=action==='toggle'?!el.hidden:action==='hide';
+        ctx.control.setAttribute('aria-expanded',String(!el.hidden));
+        break;
+      }
+      case 'scroll': {
+        el.hidden=false;
+        el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});
+        if (!el.hasAttribute('tabindex')) el.tabIndex=-1;
+        el.focus({preventScroll:true});
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && el.animate)
+          el.animate([{outline:'3px solid #7565dc99',outlineOffset:'4px'},{outline:'3px solid transparent',outlineOffset:'7px'}],{duration:1000});
+        break;
+      }
+      case 'text': write(el,text()); break;
+      case 'increment': {
+        const n=parseFloat(value(target));
+        if (!Number.isFinite(n)) throw new Error('目标文字应以数值开头');
+        write(el,Number((n+Number(rule.value)).toFixed(8)));
+        break;
+      }
+      case 'focus': {
+        const input=field(el);
+        if (!input) throw new Error('未找到输入框');
+        el.hidden=false;
+        input.focus();
+        break;
+      }
+      case 'notice': notify(text()); break;
+      case 'navigate':
+        if (rule.newTab) window.open(rule.value,'_blank','noopener,noreferrer');
+        else location.assign(rule.value);
+        break;
+      case 'copy':
+        if (!navigator.clipboard?.writeText) throw new Error('当前浏览器不允许写入剪贴板');
+        await navigator.clipboard.writeText(text());
+        notify('已复制');
+        break;
+      case 'submit': formOf(el).requestSubmit(); break;
+      case 'reset': formOf(el).reset(); break;
+      case 'download': {
+        const form=formOf(el);
+        if (!form.reportValidity()) return 'invalid';
+        const blob=new Blob([JSON.stringify(formData(form),null,2)],{type:'application/json'});
+        const a=document.createElement('a');
+        a.download='form-data.json';
+        a.href=URL.createObjectURL(blob);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+        break;
+      }
+      case 'get': case 'post': {
+        const form=action==='post'?formOf(ctx.source):null;
+        if (form && !form.reportValidity()) return 'invalid';
+        const response=await request(rule,form);
+        if (el) write(el,response);
+        else notify(action==='post'?'已提交':(response.slice(0,250) || '读取完成'));
+        break;
+      }
+      case 'emit':
+        ctx.source.dispatchEvent(new CustomEvent('jimu:'+rule.value,{bubbles:true,detail:{id:ctx.id,value:ctx.value,event:ctx.event}}));
+        break;
+      default: throw new Error('未知动作');
+    }
+    return 'ok';
+  }
+
+  function keyOf(id,event) { return JSON.stringify([id,event]); }
+  async function invoke(slot,ev,override) {
+    if (!slot || slot.busy) return;
+    const { id,event,source,control:el,actions }=slot;
+    const current=override===undefined?eventValue(id,ev):String(override);
+    const context={id,event,source,control:el,value:current,originalEvent:ev};
+    if (event==='submit' && !el.reportValidity()) return;
+    const busy=actions.some(rule=>['get','post'].includes(rule.action));
+    if (busy) { slot.busy=true; el.setAttribute('aria-busy','true'); }
+    try {
+      for (const rule of actions) {
+        if (rule.when!==undefined && rule.when!=='' && rule.when!==current) {
+          log(id,event,rule.action,'skipped');
+          continue;
+        }
+        try {
+          let result='ok';
+          if (typeof rule==='function') await rule(context);
+          else result=await execute(rule,context);
+          log(id,event,rule.action || 'callback',result);
+          if (result==='invalid' || result==='preview' && ['post','get'].includes(rule.action)) break;
+        } catch (err) {
+          notify(err.message || '操作失败',true);
+          log(id,event,rule.action || 'callback','error');
+          break;
+        }
+      }
+    } finally {
+      if (busy) { slot.busy=false; el.removeAttribute('aria-busy'); }
+    }
+  }
+  function on(id,event,rule) {
+    const source=get(id);
+    if (!source || !rule || rule.disabled) return;
+    const el=control(source,event);
+    if (!el) return;
+    const key=keyOf(id,event);
+    let slot=slots.get(key);
+    if (!slot) {
+      slot={id,event,source,control:el,actions:[]};
+      slots.set(key,slot);
+      const domEvent=eventType(event);
+      if (domEvent==='click') {
+        el.dataset.jimuClick='true';
+        if (!el.matches('button,input,textarea,select,summary,label,a[href]') && !el.querySelector('input,button,select,textarea,summary')) {
+          el.tabIndex=0;
+          if (!el.hasAttribute('role')) el.setAttribute('role','button');
+          el.addEventListener('keydown',e=>{
+            if (e.target!==el || (e.key!=='Enter' && e.key!==' ') || el.matches('a[href]')) return;
+            e.preventDefault();
+            el.click();
+          });
+        }
+      }
+      el.addEventListener(domEvent,ev=>{
+        if (event==='enter' && (ev.key!=='Enter' || ev.isComposing || ev.repeat)) return;
+        if ((domEvent==='click'||domEvent==='dblclick')) {
+          if (ev.target.closest('[data-jimu-id]')!==source) return;
+          // 标签点击会被浏览器再转给内部选择框，只在真正的输入控件上执行一次。
+          const label=ev.target.closest('label');
+          if (event==='click' && label && label.querySelector('input[type=checkbox],input[type=radio]') &&
+              !ev.target.matches('input')) return;
+          const inner=ev.target.closest('[data-jimu-click],button,input,select,textarea,summary,a[href]');
+          if (inner && inner!==el && el.contains(inner)) {
+            if (inner.hasAttribute('data-jimu-click') || ['form','page','section','grid','card','switch'].includes(type(source))) return;
+          }
+        }
+        if (domEvent==='submit' || event==='enter' || ev.target.closest('a')) ev.preventDefault();
+        invoke(slot,ev);
+      });
+    }
+    if (!preview && rule.action==='navigate' && !rule.when && el.matches('a')) {
+      el.setAttribute('href',rule.value);
+      el.setAttribute('rel','noopener noreferrer');
+      el.setAttribute('role','link');
+      if (rule.newTab) el.target='_blank';
+    }
+    slot.actions.push(rule);
+  }
+  function trigger(id,event='click',value) {
+    const slot=slots.get(keyOf(id,event));
+    if (!slot) { log(id,event,'missing','error'); return; }
+    return invoke(slot,null,value);
+  }
+  // 防止未配置表单隐式刷新页面或把字段拼入地址栏。
+  document.addEventListener('submit',e=>{
+    e.preventDefault();
+    const id=e.target.closest('[data-jimu-id]')?.dataset.jimuId;
+    if (!slots.has(keyOf(id,'submit'))) notify('表单已通过校验，尚未连接提交动作。');
+  },true);
+  if (preview) {
+    document.addEventListener('click',e=>{ if (e.target.closest('a')) e.preventDefault(); },true);
+    let capturing=false;
+    window.addEventListener('scroll',()=>{
+      if (capturing) return;
+      capturing=true;
+      requestAnimationFrame(()=>{
+        parent.postMessage({kind:'jimu:scroll',y:window.scrollY},'*');
+        capturing=false;
+      });
+    },{passive:true});
+    window.addEventListener('message',e=>{
+      if (e.source!==parent) return;
+      if (e.data?.kind==='jimu:restore' && Number.isFinite(e.data.y)) window.scrollTo(0,e.data.y);
+      if (e.data?.kind==='jimu:trigger') trigger(e.data.id,e.data.event,e.data.value);
+    });
+  }
+  const api=Object.freeze({get,on,trigger,value,form:id=>formData(formOf(get(id))),notify});
+  window.Jimu=api;
+  return api;
+})(false);
+
+Jimu.on("n_hero", "primary", {"action":"scroll","target":"n_section"});
+Jimu.on("n_hero", "secondary", {"action":"toggle","target":"n_grid"});
+Jimu.on("n_nav", "item:1", {"action":"scroll","target":"n_hero"});
+Jimu.on("n_nav", "item:2", {"action":"scroll","target":"n_section"});
+Jimu.on("n_nav", "cta", {"action":"notice","value":"点击成功！在构图终端里可以修改这条提示。"});
+Jimu.on("n_footer", "item:1", {"action":"scroll","target":"n_nav"});
+})();
+</script>
+</body>
+</html>

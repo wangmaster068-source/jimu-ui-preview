@@ -2,6 +2,11 @@
 (function(root) {
   'use strict';
   const paths={
+    terminal:'<rect x="2.5" y="4" width="19" height="16" rx="3"/><path d="m6.5 9 3 3-3 3M12 15h5"/>',
+    link:'<path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.4 1.4M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 1 0 7.1 7.1l1.4-1.4"/>',
+    code:'<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>',
+    check:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+    return:'<path d="M20 5v7a2 2 0 0 1-2 2H4m5-5-5 5 5 5"/>',
     arrow:'<path d="M6 9l6 6 6-6"/>',
     undo:'<path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v2"/>',
     redo:'<path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0-6 6v2"/>',

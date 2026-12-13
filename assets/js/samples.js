@@ -35,13 +35,13 @@
       makeNode('n_radius', 'styleRadius', 40, 520, { radius: 18 }),
 
       makeNode('n_nav', 'navbar', 316, 20, {
-        brand: '积木 UI', links: '产品, 模块库, 定价, 文档', cta: '免费试用', sticky: true
+        brand: '积木 UI', links: '产品, 搭建步骤', cta: '体验交互', sticky: true
       }),
       makeNode('n_hero', 'hero', 316, 205, {
         blockArt: true, eyebrow: '积木 UI · 模块化设计',
         title: '像搭积木一样，设计你的网页',
         sub: '拖入组件，调整布局，实时预览。把你的设计导出为可以直接使用的网页。',
-        primary: '开始拼装', secondary: '查看示例', align: 'left', tone: 'tint'
+        primary: '查看步骤', secondary: '展开或收起示例', align: 'left', tone: 'tint'
       }),
       makeNode('n_section', 'section', 316, 440, {
         title: '从第一个模块开始',
@@ -50,7 +50,7 @@
       }),
       makeNode('n_footer', 'footer', 316, 840, {
         brand: '积木 UI', text: '模块化界面构建台',
-        links: '隐私条款, 使用协议, 联系我们', copy: '© 2026 积木 UI · 让界面像积木一样可复用'
+        links: '返回顶部', copy: '© 2026 积木 UI · 让界面像积木一样可复用'
       }),
 
       makeNode('n_grid', 'grid', 590, 470, { cols: 3, gap: 16, equal: true }),
@@ -89,7 +89,15 @@
       theme: { preset: 'lilac', radius: 14 },
       view: { x: 20, y: 10, k: 0.62, fitted: true },
       nodes: nodes,
-      edges: edges
+      edges: edges,
+      bindings: [
+        {id:'act_steps', source:'n_hero', event:'primary', action:'scroll', target:'n_section'},
+        {id:'act_gallery', source:'n_hero', event:'secondary', action:'toggle', target:'n_grid'},
+        {id:'act_top', source:'n_nav', event:'item:1', action:'scroll', target:'n_hero'},
+        {id:'act_guide', source:'n_nav', event:'item:2', action:'scroll', target:'n_section'},
+        {id:'act_try', source:'n_nav', event:'cta', action:'notice', value:'点击成功！在构图终端里可以修改这条提示。'},
+        {id:'act_return', source:'n_footer', event:'item:1', action:'scroll', target:'n_nav'}
+      ]
     };
   }
 

@@ -23,6 +23,7 @@
     let mode = prefs.mode || 'split';
     if (compact.matches) mode = prefs.smallMode === 'board' ? 'board' : 'graph';
     app.dataset.mode = mode;
+    if (mode==='board') root.JimuTerminal?.close();
     document.querySelectorAll('button[data-mode]').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.mode === mode));
     });

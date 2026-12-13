@@ -1,0 +1,227 @@
+/* 功能连接与构图终端 */
+.terminal-toggle,.logic-dock button,.inspect-logic,.exp-bindings {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px; cursor:pointer;
+  white-space:nowrap; background:transparent; border:0; font:500 13px/1.4 var(--font);
+  color:var(--ink-700); border-radius:7px; padding:5px 9px; min-height:30px;
+}
+.terminal-toggle { flex:none; margin-left:9px; color:var(--blue-600); background:var(--blue-50); }
+.pane-tag .terminal-toggle .ui-icon { color:currentColor; }
+.terminal-toggle:hover,.terminal-toggle[aria-expanded=true] { color:white; background:var(--blue-600); }
+#terminalBadge,.logic-count { display:inline-flex; align-items:center; justify-content:center; font:600 11px/1.2 var(--font); min-width:18px; border-radius:6px; padding:2px 5px; background:#6d54dd16; font-variant-numeric:tabular-nums; }
+.terminal-toggle[aria-expanded=true] #terminalBadge,.terminal-toggle:hover #terminalBadge { background:#ffffff26; }
+@container (max-width:412px) {
+  .pane-tag { padding-inline:10px; gap:6px; }
+  .pane-tag .graph-stats { display:none; }
+  .terminal-toggle { margin-left:auto; }
+}
+@container (max-width:226px) {
+  .pane-tag>.ui-icon,#terminalBadge { display:none; }
+  .terminal-toggle { padding-inline:6px; }
+}
+@container (max-width:174px) { .pane-graph-title { display:none; } .terminal-toggle { margin:auto; } }
+.inspect-logic,.exp-bindings { background:var(--blue-50); color:var(--blue-700); width:100%; padding:9px 11px; }
+.inspect-logic { margin:0 0 14px; }
+.inspect-logic span { margin-left:auto; font-weight:400; font-size:12px; }
+.exp-bindings { font-size:12.5px; margin:3px 0 10px; white-space:normal; }
+.exp-bindings[data-broken=true] { background:#fff3e8; color:#994009; }
+.inspect-logic:hover,.exp-bindings:hover { filter:brightness(.97); }
+.logic-key::before { border-color:#d7791e; border-radius:1px; transform:rotate(45deg); }
+.app:not(:has(.stage.logic-open)) .logic-key { display:none; }
+@media(max-width:1040px) { .app .logic-key { display:none; } }
+.stage:not(.logic-open) .port[data-kind=action] { display:none; }
+.stage.logic-open .node .port[data-kind=action] {
+  --diameter:12px; top:57px!important; width:var(--diameter); height:var(--diameter);
+  margin-top:calc(var(--diameter)*-.5); transform:rotate(45deg); background:#fff8ec;
+  border:2px solid #da7925; border-radius:3px; box-shadow:0 0 0 2px #fff;
+}
+.stage.logic-open .world[data-detail=medium] .node .port[data-kind=action] { --diameter:17px; border-width:3px; }
+.stage.logic-open .world:is([data-detail=small],[data-detail=map]) .node .port[data-kind=action] { --diameter:21px; border-width:4px; }
+.stage.logic-open .node .port.out[data-kind=action] { right:calc(var(--diameter)*-.5 - .5px); background:#e48939; }
+.stage.logic-open .node .port.in[data-kind=action] { left:calc(var(--diameter)*-.5 - .5px); }
+.stage.logic-open .node .port[data-kind=action]:is(:hover,.hot,.drag-source) {
+  transform:rotate(45deg) scale(1.2); background:#fff0d7; border-color:#b45816; box-shadow:0 0 0 5px #ffc28068;
+}
+.port[data-kind=action]::after { position:absolute; inset:-4px; content:''; }
+.stage.logic-open .node:has(.port.hot[data-kind=action]) { outline:3px solid #df8c3b; }
+.logic-path,.edge-live.logic-live {
+  fill:none; stroke:#dc791f; stroke-width:1.6; stroke-linecap:round; opacity:.65; stroke-dasharray:5 5;
+  stroke-width:calc(1.25px * var(--wire-scale,1));
+  stroke-dasharray:calc(5px * var(--wire-scale,1)) calc(5px * var(--wire-scale,1)); pointer-events:none;
+}
+.logic-edge:is(:hover,.active) .logic-path,.edge-live.logic-live { opacity:1; stroke:#cb6613; stroke-width:calc(2px * var(--wire-scale,1)); }
+ .logic-edge .edge-hit { stroke-width:calc(10px * var(--wire-scale,1)); }
+.stage.logic-open .world .node.logic-source { outline:calc(2px * var(--wire-scale,1)) solid var(--blue-500); }
+.stage.logic-open .world .node.logic-target:not(.logic-source) { outline:calc(2px * var(--wire-scale,1)) solid #e2903b; }
+.stage.logic-open .world .node.logic-target .port.in[data-kind=action] { background:#e48939; }
+.stage.logic-open .world .node.logic-source .node-summary { background:#f1efff; }
+.stage.logic-open .world .node.logic-target .node-summary { background:#fff9ef; }
+.logic-dock {
+  --logic-height:306px; --terminal-bg:#222432; --logic-pad:16px; container:terminal / inline-size;
+  position:relative; flex:0 0 var(--logic-height); height:var(--logic-height); min-height:0; min-width:0;
+  display:flex; flex-direction:column; background:white; color:var(--ink-900);
+  border-top:1px solid var(--line-strong); box-shadow:0 -3px 10px #24213e06; font:13px/1.5 var(--font);
+}
+.logic-resize { position:absolute; height:9px; top:-5px; left:0; right:0; cursor:row-resize; touch-action:none; z-index:2; }
+.logic-resize::before { content:''; display:block; height:4px; width:48px; margin:3px auto; border-radius:10px; background:#d6d7e1; }
+.logic-resize:is(:hover,:focus-visible)::before { background:var(--blue-400); width:70px; }
+.logic-dock button:hover:not(:disabled) { background:#f2f3f8; color:var(--ink-900); }
+.logic-dock button:disabled { opacity:.48; cursor:default; }
+.logic-dock :is(button,select,input,textarea):focus-visible,.terminal-toggle:focus-visible { outline:2px solid var(--blue-400); outline-offset:-2px; }
+.logic-head,.logic-tabs,.logic-tools,.logic-list-head,.logic-controls,.logic-code-bar,.logic-shortcuts,#logicPrompt { display:flex; align-items:center; }
+.logic-head { flex:0 0 44px; justify-content:space-between; border-bottom:1px solid var(--line); padding:0 var(--logic-pad); gap:10px; }
+.logic-tabs { align-self:stretch; gap:17px; }
+.logic-dock .logic-tabs button {
+  position:relative; height:100%; padding:0 2px; font-size:13px; color:var(--ink-500); border-radius:0;
+}
+.logic-dock .logic-tabs button:hover:not(:disabled) { color:var(--blue-600); background:transparent; }
+.logic-dock .logic-tabs [aria-selected=true] { color:var(--blue-600); font-weight:650; }
+.logic-dock .logic-tabs [aria-selected=true]::after { position:absolute; height:2px; background:var(--blue-500); content:''; left:0; right:0; bottom:-1px; }
+#logicUnread { width:6px; height:6px; background:var(--blue-500); border-radius:50%; }
+.logic-tools { gap:4px; }
+.logic-dock #logicCheck { color:var(--ink-500); }
+.logic-dock #logicRun { background:#eaf8f3; color:#11694f; padding-inline:11px; }
+.logic-dock #logicRun:hover { background:#d5f1e8; }
+.logic-dock #logicClose { width:30px; padding:0; color:var(--ink-500); margin-left:5px; }
+.logic-links,.logic-code,.logic-console { flex:1 1 auto; min-height:0; min-width:0; }
+.logic-links { display:grid; grid-template-columns:clamp(210px,24%,300px) minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+.logic-nav { min-width:0; display:flex; flex-direction:column; border-right:1px solid var(--line); background:#fafafd; padding:6px 8px; }
+.logic-list-head { justify-content:space-between; gap:5px; padding:0 5px 3px 7px; }
+.logic-list-head strong { font-size:12px; color:var(--ink-500); font-weight:550; }
+.logic-dock #logicNew { color:var(--blue-600); font-size:12px; gap:2px; padding:4px; min-height:27px; }
+.logic-list { flex:1; min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; }
+.logic-row { width:100%; }
+.logic-dock .logic-row { text-align:left; justify-content:flex-start; padding:7px 10px; gap:10px; }
+.logic-row>span { min-width:0; display:grid; gap:2px; }
+.logic-row strong,.logic-row>span>span { text-overflow:ellipsis; overflow:hidden; white-space:nowrap; }
+.logic-row strong { font-weight:550; font-size:12.5px; }
+.logic-row>span>span { color:var(--ink-500); font-weight:400; font-size:11.5px; }
+.logic-row i { width:7px; height:7px; flex:none; border:1.5px solid #d7791e; transform:rotate(45deg); border-radius:2px; }
+.logic-row.is-paused i { border-color:#999eac; }
+.logic-row.is-broken i { background:#d24758; border-color:#d24758; }
+.logic-row.is-broken>span>span { color:#ae3143; }
+.logic-dock .logic-row[aria-pressed=true] { background:var(--blue-50); color:var(--blue-700); }
+.logic-empty { color:var(--ink-500); font-size:12px; padding:8px; margin:0; }
+.logic-form { display:flex; flex-direction:column; gap:12px; padding:15px 20px 12px; margin:0; overflow:auto; overscroll-behavior:contain; }
+.logic-fields { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px 12px; }
+.logic-fields>label:not(.logic-checkbox) { min-width:0; display:grid; grid-template-columns:minmax(0,1fr); gap:5px; }
+.logic-fields>label span { color:var(--ink-500); font:500 12px/1.4 var(--font); }
+.logic-fields :is(select,input:not([type=checkbox])),#logicCodeSource {
+  width:100%; min-width:0; padding:0 9px; height:34px; font:13px var(--font); border:1px solid var(--line-strong);
+  background:white; color:var(--ink-900); border-radius:7px; text-overflow:ellipsis;
+}
+.logic-fields select,#logicCodeSource { cursor:pointer; padding-right:5px; }
+.logic-fields :is(select,input):focus,#logicCodeSource:focus { border-color:var(--blue-400); box-shadow:var(--ring); outline:none; }
+#logicValueField { grid-column:span 2; }
+.logic-checkbox { display:flex; align-items:center; align-self:end; min-height:34px; gap:7px; font-size:12px; }
+.logic-checkbox input { accent-color:var(--blue-500); margin:0; }
+.logic-info { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+#logicHint,#logicCodeHint { color:var(--ink-500); font-size:12px; overflow-wrap:anywhere; }
+#logicHint[data-error=true],#logicCodeHint[data-error=true] { color:#ab2940; }
+.logic-dock #logicAttach { background:#fff4e7; color:#9f4b10; min-height:26px; font-size:12px; }
+.logic-controls { margin-top:auto; gap:5px; flex-wrap:wrap; position:sticky; bottom:0; background:white; padding-top:5px;
+  box-shadow:0 15px 0 0 white,0 -4px 7px 2px white; }
+.logic-form { scroll-padding-bottom:62px; }
+.logic-fields,.logic-info,.logic-controls { flex-shrink:0; }
+.logic-controls button,.logic-code-bar button { font-size:12.5px; }
+.logic-controls button.logic-danger { color:#b33345; }
+.logic-dock #logicCondition[aria-pressed=true] { background:var(--blue-50); color:var(--blue-600); }
+.logic-dock #logicSave { margin-left:auto; }
+.logic-dock button.logic-primary { min-height:32px; padding:5px 15px; background:var(--blue-600); color:white; }
+.logic-dock button.logic-primary:hover:not(:disabled) { color:white; background:var(--blue-700); }
+.logic-code,.logic-console { display:flex; flex-direction:column; }
+.logic-code-bar { flex:none; padding:6px var(--logic-pad); gap:7px; }
+#logicCodeSource { width:min(34%,300px); height:30px; }
+.code-kind { color:var(--ink-500); font:12px var(--mono); }
+.logic-dock #logicInsert { margin-left:auto; }
+#logicScript,#logicOutput { flex:1; min-height:0; min-width:0; overflow:auto; background:var(--terminal-bg); color:#ebeaff; padding:12px 16px; font:13px/1.75 var(--mono); border:0; overscroll-behavior:contain; tab-size:2; }
+#logicScript { width:100%; resize:none; margin:0; border-radius:0; letter-spacing:.01em; }
+#logicScript::placeholder { color:#b7b6cf; }
+#logicCodeHint { padding:5px var(--logic-pad); }
+.logic-shortcuts { flex:none; min-height:32px; background:#2b2d3c; padding:0 9px; flex-wrap:wrap; }
+.logic-dock .logic-shortcuts button { font-size:12px; color:#d5d6e9; min-height:26px; }
+.logic-dock .logic-shortcuts button:hover:not(:disabled) { background:#414455; color:white; }
+.logic-shortcuts button:last-child { margin-left:auto; }
+.terminal-line { display:flex; gap:9px; white-space:pre-wrap; overflow-wrap:anywhere; font-size:12.5px; }
+.terminal-line + .terminal-line { margin-top:3px; }
+.terminal-line>span:first-child { color:#9094ab; flex:0 0 12px; text-align:center; }
+.terminal-line.cmd { font-weight:600; color:#fff; }
+.terminal-line.cmd>span:first-child { color:#c1acf8; }
+.terminal-line.muted { color:#b6bdd6; }
+.terminal-line.ok,.terminal-line.ok>span:first-child { color:#90e9c4; }
+.terminal-line.warn { color:#ffd093; }
+.terminal-line.error,.terminal-line.error>span:first-child { color:#ffadb8; }
+#logicPrompt { margin:0; flex:0 0 38px; gap:9px; padding:0 var(--logic-pad); border-top:1px solid var(--line); background:#fafafd; }
+#logicPrompt:focus-within { background:#faf9ff; border-top-color:var(--blue-300); }
+.prompt-symbol { color:var(--blue-600); }
+.prompt-context { font:600 12px/1.5 var(--mono); color:var(--blue-600); overflow:hidden; white-space:nowrap; text-overflow:ellipsis; max-width:min(26%,175px); }
+#logicCommand { border:0; border-radius:0; padding:5px 8px; flex:1; width:0; min-width:0; font:13px/1.5 var(--mono); color:var(--ink-900); outline:none; background:transparent; }
+#logicCommand::placeholder { color:#707488; }
+#logicPrompt button { color:var(--ink-500); width:30px; padding:0; }
+.logic-dock:has([data-logic-tab=console][aria-selected=true]) #logicPrompt { background:var(--terminal-bg); border-top-color:#3b3d50; }
+.logic-dock:has([data-logic-tab=console][aria-selected=true]) :is(.prompt-symbol,.prompt-context,#logicPrompt button) { color:#c6bbff; }
+.logic-dock:has([data-logic-tab=console][aria-selected=true]) #logicCommand { color:white; }
+.logic-dock:has([data-logic-tab=console][aria-selected=true]) #logicCommand::placeholder { color:#a8abc5; }
+@container terminal (max-width:920px) {
+  .logic-links { grid-template-columns:205px minmax(0,1fr); }
+  .logic-form { padding:10px 14px; gap:9px; }
+  .logic-fields { grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px 12px; }
+  .logic-fields>label:not(.logic-checkbox) { gap:3px; }
+}
+@container terminal (max-width:655px) {
+  .logic-links { grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+  .logic-nav { flex-direction:row; border-right:none; border-bottom:1px solid var(--line); padding:3px 7px; gap:6px; }
+  .logic-list-head { padding:0; }
+  .logic-list-head strong { display:none; }
+  .logic-list { display:flex; gap:5px; scrollbar-width:none; }
+  .logic-dock .logic-row { padding:4px 8px; width:auto; max-width:235px; flex:none; gap:7px; }
+  .logic-row>span { display:flex; gap:6px; align-items:center; }
+  .logic-row strong { max-width:108px; }
+  .logic-row i { width:6px; height:6px; }
+  .logic-row strong,.logic-row>span>span { font-size:11.5px; }
+  .logic-empty { font-size:11px; padding:6px 0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  .logic-tools button span,.code-kind { display:none; }
+  .logic-tools { gap:1px; }
+  .logic-tools button,.logic-dock #logicRun { padding:0 6px; }
+  .logic-tabs { gap:10px; }
+  .logic-dock .logic-tabs button { gap:4px; font-size:12px; }
+  .logic-dock #logicClose { margin-left:0; }
+  .logic-head { flex:0 0 38px; }
+  .logic-head,.logic-code-bar,#logicPrompt { padding-inline:9px; gap:5px; }
+  .logic-dock #logicCodeSource { flex:1; min-width:60px; }
+  .logic-code-bar button,.logic-controls button { padding-inline:6px; font-size:12px; }
+  .logic-dock button.logic-primary { padding-inline:10px; }
+  .logic-dock #logicForm { padding:8px 11px; gap:7px; }
+  #logicHint,#logicCodeHint { font-size:11.5px; }
+  #logicCommand { font-size:12px; padding-inline:3px; }
+  #logicOutput,#logicScript { font-size:12px; padding:8px 12px; }
+}
+@container terminal (max-width:455px) {
+  .logic-tabs .ui-icon,.logic-count { display:none; }
+  .logic-tabs { gap:7px; }
+  .logic-head { padding-inline:6px; }
+  .logic-dock .logic-tabs button { padding-inline:1px; }
+  .logic-dock #logicCodeSource { font-size:12px; padding-inline:4px; }
+  .logic-shortcuts { padding-inline:5px; }
+  .logic-dock .logic-shortcuts button { padding-inline:5px; font-size:11px; }
+  .logic-controls { gap:2px; }
+  .logic-dock #logicPrompt .prompt-context { display:none; }
+}
+@container terminal (max-width:325px) {
+  .logic-tools #logicCheck,.logic-dock #logicCopy { display:none; }
+  .logic-fields { gap:5px 7px; }
+  .logic-controls { gap:0; }
+  .logic-dock .logic-controls button { font-size:11px; padding-inline:5px; }
+  .logic-fields :is(input:not([type=checkbox]),select) { font-size:12px; padding-inline:5px; }
+  .logic-dock .logic-tabs button { font-size:11px; }
+  .logic-dock #logicSave { padding-inline:7px; }
+}
+@container terminal (max-width:245px) {
+  .logic-head { flex-wrap:wrap; flex-basis:auto; }
+  .logic-fields { grid-template-columns:1fr; }
+  #logicValueField { grid-column:auto; }
+  .logic-code-bar { flex-wrap:wrap; }
+}
+@media(max-width:900px){
+  .logic-resize { height:12px; top:-6px; }
+  .logic-resize::before { margin-top:4px; }
+}

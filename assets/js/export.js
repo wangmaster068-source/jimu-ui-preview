@@ -134,7 +134,7 @@
   async function pageCanvas(state, opts) {
     opts = opts || {};
     const width = opts.width || PAGE_W;
-    let doc = Render.pageHtml(state);
+    let doc = Render.pageHtml(state,{static:true});
     const h = await measureHeight(doc, width);
 
     let scale = opts.scale || 1;
@@ -379,9 +379,21 @@
     lines.push('| 圆角 | ' + built.base.radius + 'px |');
     lines.push('| 基础间距 | ' + built.base.gap + 'px |');
     lines.push('');
-    lines.push('## 四、交付说明');
+    lines.push('## 四、功能连接');
     lines.push('');
-    lines.push('- `index.html`：自包含页面，双击即可在浏览器打开，可直接部署。');
+    const report=root.JimuLogic.report(state);
+    if (!state.bindings?.length) lines.push('当前页面没有额外的交互规则。');
+    for (const b of state.bindings||[]) {
+      lines.push('- '+root.JimuLogic.describe(b,state).replace(/[\r\n<>]/g,' ')+'（'+b.id+'）');
+    }
+    for (const r of report.errors) lines.push('- 待修复 '+r.binding.id+' · '+r.message);
+    lines.push('', '## 五、交付说明','');
+    lines.push('- 解压整个 ZIP 后打开 index.html。CSS 和脚本依赖 assets 目录。');
+    lines.push('- assets/actions.js 包含运行代码和按顺序执行的 Jimu.on 绑定。单页 HTML 已将它们全部内嵌。');
+    lines.push('- 在 assets/custom.js 注册自定义函数。Jimu.get(id) 获取模块，Jimu.value(id) 读取当前值。');
+    lines.push('- 表单 POST 以字段名发送 JSON。忽略密码、隐藏和文件字段，不附加登录凭据。');
+    lines.push('- 访问 API 需要已部署的服务。直接打开文件时应使用完整地址，服务端须允许网页来源。');
+    lines.push('- 工程文件只保存结构、样式与功能连接。重新导入不会执行外部 JavaScript。');
     lines.push('- `assets/styles.css`：页面样式表（`.pv-*` 组件样式 + 设计令牌）。');
     lines.push('- `design.json`：工程文件，可在积木 UI 中「导入」继续编辑。');
     lines.push('- `preview.png`：整页预览图。');
@@ -409,7 +421,7 @@
   }
 
   function splitHtml(state) {
-    const doc = Render.pageHtml(state);
+    const doc = Render.pageHtml(state,{package:true});
     const html = doc.replace(/<style>[\s\S]*?<\/style>/,
       '<link rel="stylesheet" href="assets/styles.css">');
     return { html, css: Render.cssFor(state) };
@@ -427,7 +439,7 @@
   ].join('');
 
   function printDoc(state) {
-    return Render.pageHtml(state).replace('</style>', PRINT_CSS + '\n</style>');
+    return Render.pageHtml(state,{static:true}).replace('</style>', PRINT_CSS + '\n</style>');
   }
 
   /* 走系统打印：用户选「另存为 PDF」即可得到可选中的矢量 PDF */
@@ -603,7 +615,7 @@
 
   async function svgVector(state) {
     const width = PAGE_W;
-    const frame = await openFrame(Render.pageHtml(state), width);
+    const frame = await openFrame(Render.pageHtml(state,{static:true}), width);
     let svg = '';
     try {
       const d = frame.contentDocument;
@@ -629,8 +641,8 @@
     { key: 'jpg', group: 'image', name: 'JPG 长图', ext: '.jpg', desc: '体积更小，适合发群里看' },
     { key: 'svg', group: 'image', name: 'SVG 矢量', ext: '.svg', desc: '真矢量图元，文字可编辑' },
     { key: 'pdf', group: 'image', name: 'PDF（打印）', ext: '.pdf', desc: '系统打印，另存为 PDF 可选中文字' },
-    { key: 'html', group: 'doc', name: 'HTML 单页', ext: '.html', desc: '内联样式，双击即开' },
-    { key: 'zip', group: 'doc', name: '交付包', ext: '.zip', desc: 'HTML + CSS + 规格 + 预览图' },
+    { key: 'html', group: 'doc', name: 'HTML 单页', ext: '.html', desc: '内置交互代码，双击即用' },
+    { key: 'zip', group: 'doc', name: '交付包', ext: '.zip', desc: 'HTML + CSS + JS + 工程' },
     { key: 'css', group: 'doc', name: '样式表', ext: '.css', desc: '设计系统 CSS，交给开发' },
     { key: 'md', group: 'doc', name: '规格说明', ext: '.md', desc: '结构树 + 参数 + 令牌' },
     { key: 'json', group: 'proj', name: '工程文件', ext: '.json', desc: '可重新导入继续编辑' }
@@ -641,6 +653,11 @@
     opts = opts || {};
     const state = root.Store.state;
     const base = safeName(state.meta && state.meta.title);
+
+    if (key==='html' || key==='zip') {
+      const report=root.JimuLogic.report(state);
+      if (report.errors.length) throw new Error('有 '+report.errors.length+' 条无效连接，请在构图终端修复或停用');
+    }
 
     if (key === 'json') {
       saveBlob(new Blob([root.Store.exportJSON()], { type: 'application/json;charset=utf-8' }),
@@ -696,6 +713,15 @@
       const blob = makeZip([
         { name: 'index.html', data: split.html },
         { name: 'assets/styles.css', data: split.css },
+        { name: 'assets/actions.js', data: root.JimuLogic.script(state) },
+        { name: 'assets/custom.js', data: [
+          '// 在这里使用导出网页的 Jimu 对象接入自己的业务。以下代码仅为示例。',
+          '// Jimu.on("模块 ID", "click", ({source, value}) => {',
+          '//   Jimu.notify("按钮已点击");',
+          '// });',
+          '// document.addEventListener("jimu:cart:add", event => console.log(event.detail.id));',
+          '// 可调用 Jimu.get(id)、Jimu.value(id)、Jimu.form(id) 和 Jimu.trigger(id, event)。',''
+        ].join('\n') },
         { name: 'assets/tokens.css', data: tokenCss(state) },
         { name: 'design.json', data: root.Store.exportJSON() },
         { name: 'SPEC.md', data: specMarkdown(state) },

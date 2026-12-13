@@ -1,7 +1,8 @@
 /* ============================================================
    积木 UI · 画布
    ComfyUI 式交互：节点拖拽 / 端口连线 / 滚轮缩放 / 空白平移
-   所有连线为三次贝塞尔，端口分两类：
+   所有连线为三次贝塞尔，端口分三类：
+     ◇ 菱形 = 功能连接（事件 → 动作，独立于结构）
      ○ 圆点 = 结构连接（父 → 子）
      ▢ 方点 = 样式令牌连接（令牌 → 任一模块）
    ============================================================ */
@@ -61,7 +62,7 @@
     return '<span class="port ' + dir + (p.kind === 'style' ? ' style' : '') + '"' +
       ' data-node="' + id + '" data-port="' + p.id + '" data-dir="' + dir + '"' +
       ' data-kind="' + p.kind + '"' +
-      ' title="' + p.label + ' · ' + (p.kind === 'style' ? '样式令牌' : '结构连接') + '"' +
+      ' title="' + p.label + ' · ' + (p.kind==='action'?'功能连接':p.kind==='style'?'样式令牌':'结构连接') + '"' +
       ' style="top:' + (12 + i * 22) + 'px"></span>';
   }
 
@@ -91,6 +92,9 @@
       '<div class="node-ports">' +
       ins.map((p, i) => portHtml(n.id, p, 'in', i)).join('') +
       outs.map((p, i) => portHtml(n.id, p, 'out', i)).join('') +
+      (def.styleSource ? '' : ['in','out'].map(dir=>portHtml(n.id,{
+        id:'behavior',kind:'action',label:dir==='out'?'拖到目标模块以配置动作':'功能执行目标'
+      },dir,2)).join('')) +
       '</div>' +
       '<div class="node-body" style="padding-top:' + topPad + 'px">' +
       '<div class="node-desc">' + UI.esc(def.desc) + '</div>' +
@@ -116,7 +120,30 @@
         '<path class="edge-line' + (kind === 'style' ? ' is-style' : '') + '" d="' + d + '"></path>' +
         '</g>';
     });
-    if (liveD) out += '<path class="edge-live" d="' + liveD + '"></path>';
+    if (root.JimuTerminal?.visible) {
+      const seen=new Set();
+      const active=root.JimuTerminal.current;
+      // 多个事件可以指向同一目标。共用一条路径，优先显示当前选中的规则。
+      const rules=st.bindings.filter(b=>b.target && !b.disabled && b.source!==b.target);
+      const focus=rules.findIndex(b=>b.id===active);
+      if (focus>0) rules.unshift(...rules.splice(focus,1));
+      for (const b of rules) {
+        const pair=b.source+'>'+b.target;
+        if (seen.has(pair)) continue;
+        seen.add(pair);
+        const from=portEl(b.source,'out','behavior'), to=portEl(b.target,'in','behavior');
+        if (!from || !to) continue;
+        const a=portPos(from), z=portPos(to);
+        const y=Math.max(a.y,z.y)+60;
+        const d=z.x>a.x ? curve(a,z) :
+          'M '+a.x+' '+a.y+' C '+(a.x+92)+' '+a.y+' '+(a.x+74)+' '+y+' '+a.x+' '+y+
+          ' L '+z.x+' '+y+' C '+(z.x-74)+' '+y+' '+(z.x-92)+' '+z.y+' '+z.x+' '+z.y;
+        out+='<g class="logic-edge'+(b.id===active?' active':'')+'" data-binding="'+UI.esc(b.id)+'">'+
+          '<title>'+UI.esc(root.JimuLogic.describe(b,st))+'</title><path class="edge-hit" d="'+d+'"></path>'+
+          '<path class="logic-path" d="'+d+'"></path></g>';
+      }
+    }
+    if (liveD) out += '<path class="edge-live'+(drag?.src?.kind==='action'?' logic-live':'')+'" d="' + liveD + '"></path>';
     svgLayer.innerHTML = out;
   }
 
@@ -127,6 +154,7 @@
     const y = Math.round(v.y * ratio) / ratio;
     world.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + v.k + ')';
     // 只有跨过缩放阈值才改变节点的显示密度，不重建 DOM。
+    world.style.setProperty('--wire-scale',String(Math.min(4,1/v.k)));
     const level = v.k < .30 ? 'map' : v.k < .48 ? 'small' : v.k < .76 ? 'medium' : 'full';
     if (world.dataset.detail !== level) world.dataset.detail = level;
     const label = Math.round(v.k * 100) + '%';
@@ -136,6 +164,7 @@
   function render() {
     const st = root.Store.state;
     layer.innerHTML = st.nodes.map(nodeHtml).join('');
+    if (root.JimuTerminal?.visible) root.JimuTerminal.markNodes();
     applyView();
     drawEdges();
     const empty = document.getElementById('emptyHint');
@@ -150,6 +179,7 @@
       startLink(e, e.target.closest('.port'));
       return;
     }
+    if (e.target.closest('.logic-edge')) return;
     const foot = e.target.closest('.node-foot');
     if (foot) {
       if (e.pointerType === "mouse") e.preventDefault();
@@ -238,7 +268,12 @@
       liveD = drag.src.dir === 'out' ? curve(a, p) : curve(p, a);
 
       const over = document.elementFromPoint(e.clientX, e.clientY);
-      const hot = over && over.closest ? over.closest('.port') : null;
+      let hot = over?.closest('.port');
+      if (drag.src.kind==='action') {
+        const target=over?.closest('.node');
+        const end=drag.src.dir==='out'?'in':'out';
+        if (target && target.dataset.id!==drag.src.node) hot=target.querySelector('.port.'+end+'[data-kind=action]');
+      }
       layer.querySelectorAll('.port.hot').forEach(x => x.classList.remove('hot'));
       if (hot && hot !== drag.startEl &&
         hot.dataset.kind === drag.src.kind &&
@@ -276,7 +311,9 @@
       if (hot) {
         const from = src.dir === 'out' ? { node: src.node, port: src.port } : { node: hot.dataset.node, port: hot.dataset.port };
         const to = src.dir === 'out' ? { node: hot.dataset.node, port: hot.dataset.port } : { node: src.node, port: src.port };
-        if (src.kind === 'mount' && wouldCycle(from.node, to.node)) {
+        if (src.kind==='action') {
+          root.JimuTerminal.link(from.node,to.node);
+        } else if (src.kind === 'mount' && wouldCycle(from.node, to.node)) {
           toast('这条线会形成环，已取消');
         } else {
           root.Store.connect(from, to, src.kind);
@@ -423,6 +460,16 @@
     // 右键：节点 / 连线 / 空白
     canvas.addEventListener('contextmenu', e => {
       e.preventDefault();
+      const link=e.target.closest('.logic-edge');
+      if (link) {
+        const id=link.dataset.binding;
+        root.ContextMenu.open(e.clientX,e.clientY,[
+          {header:'功能连接'},
+          {label:'编辑动作',icon:'edit',run:()=>root.JimuTerminal.open(null,id)},
+          {label:'删除连接',icon:'cut',danger:true,run:()=>root.JimuTerminal.remove(id)}
+        ]);
+        return;
+      }
       const edgeG = e.target.closest ? e.target.closest('.edge') : null;
       if (edgeG) {
         const id = edgeG.dataset.edge;
@@ -447,6 +494,7 @@
       root.Store.select([]);
       root.ContextMenu.open(e.clientX, e.clientY, [
         { header: '画布', sub: '页面构图' },
+        { label:'打开构图终端',icon:'terminal',run:()=>root.JimuTerminal.open() },
         { label: '适配视图', icon: 'fit', run: () => fitView() },
         { label: '载入示例', icon: 'sparkle', run: () => root.App.act('sample') },
         { sep: true },
@@ -468,6 +516,11 @@
     });
 
     svgLayer.addEventListener('click', e => {
+      const binding=e.target.closest('.logic-edge');
+      if (binding) {
+        root.JimuTerminal.open(null,binding.dataset.binding);
+        return;
+      }
       const g = e.target.closest ? e.target.closest('.edge') : null;
       if (!g) return;
       selEdge = selEdge === g.dataset.edge ? null : g.dataset.edge;

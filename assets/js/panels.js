@@ -164,6 +164,7 @@
         b.addEventListener('click', () => {
           const act = b.dataset.actInsp;
           if (act === 'subface') openSubface(node.id);
+          if (act === 'logic') root.JimuTerminal.open(node.id);
           if (act === 'delete') root.Store.removeNodes([node.id]);
           if (act === 'locate') root.Canvas.centerOn(node.id);
         });
@@ -214,6 +215,8 @@
       '<span class="node-kind" style="margin-left:auto">' + esc(cat.name) + '</span></div>' +
       '<div class="insp-sub">' + esc(def.desc) + '</div></div>' +
       '<div class="insp-body">' +
+      (isStyleSource ? '' : '<button type="button" class="inspect-logic" data-act-insp="logic">'+root.JimuIcon('link',16)+
+        '功能连接<span>'+root.Store.state.bindings.filter(b=>b.source===node.id).length+' 条 ›</span></button>') +
       (def.fields.length ? def.fields.map(f => fieldHtml(node, f, 'insp')).join('') : '') +
       '<div class="insp-actions">' +
       '<button class="btn btn-primary btn-sm" data-act-insp="subface">底层功能 ›</button>' +
@@ -287,6 +290,7 @@
   function openSubface(nodeId) {
     const node = root.Store.node(nodeId);
     if (!node) return;
+    root.JimuTerminal?.close();
     sfNodeId = nodeId;
     renderSubface();
     root.Store.select([nodeId]);
@@ -329,6 +333,7 @@
       '<span class="sf-crumb">主画布<span class="sep">/</span><b>' + esc(def.label) + '</b>' +
       '<span class="sep">/</span>参数 → 样式 → 输出</span>' +
       '<div class="sf-actions">' +
+      (def.styleSource ? '' : '<button class="btn btn-sm btn-primary" data-sf="logic">功能连接</button>') +
       '<button class="btn btn-sm btn-outline" data-sf="locate">定位</button>' +
       '<button class="btn btn-sm btn-icon btn-outline" data-sf="close" title="关闭">' +
       '<svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>' +
@@ -367,6 +372,7 @@
     host.querySelectorAll('[data-sf]').forEach(b => {
       b.addEventListener('click', () => {
         if (b.dataset.sf === 'close') closeSubface();
+        else if (b.dataset.sf === 'logic') root.JimuTerminal.open(node.id);
         else root.Canvas.centerOn(node.id);
       });
     });
@@ -418,12 +424,11 @@
     device: 'desk',
 
     init() {
-      const iframe = document.getElementById('previewFrame');
-      if (iframe) {
-        iframe.addEventListener('load', () => {
-          try { iframe.contentWindow.scrollTo(0, pendingScroll); } catch (e) { /* ignore */ }
-        });
-      }
+      window.addEventListener('message',e=>{
+        const frame=document.getElementById('previewFrame');
+        if (this.open && e.source===frame?.contentWindow && e.data?.kind==='jimu:scroll' &&
+            Number.isFinite(e.data.y)) pendingScroll=Math.max(0,e.data.y);
+      });
       document.querySelectorAll('[data-device]').forEach(b => {
         b.addEventListener('click', () => {
           this.device = b.dataset.device;
@@ -448,6 +453,13 @@
       const btn = document.querySelector('[data-act="preview"]');
       if (btn) btn.setAttribute('aria-pressed', String(this.open));
       if (this.open) this.now();
+      else {
+        clearTimeout(previewTimer);
+        previewTimer=0;
+        pendingScroll=0;
+        const frame=document.getElementById('previewFrame');
+        if (frame?.hasAttribute('srcdoc')) frame.removeAttribute('srcdoc');
+      }
     },
 
     schedule() {
@@ -457,10 +469,31 @@
     },
 
     now() {
-      const iframe = document.getElementById('previewFrame');
-      if (!iframe) return;
-      try { pendingScroll = iframe.contentWindow.scrollY || 0; } catch (e) { pendingScroll = 0; }
-      iframe.srcdoc = root.Render.pageHtml(root.Store.state);
+      const previous=document.getElementById('previewFrame');
+      if (!previous || !this.open) return;
+      clearTimeout(previewTimer);
+      previewTimer=0;
+      // 在可见容器内创建新沙箱。避免复用曾被隐藏的子页面时视口停留在零宽度。
+      const frame=previous.cloneNode(false);
+      frame.dataset.jimuReady='no';
+      frame.addEventListener('load',()=>{
+        if (!this.open || !frame.isConnected) return;
+        frame.dataset.jimuReady='yes';
+        if (pendingScroll) frame.contentWindow.postMessage({kind:'jimu:restore',y:pendingScroll},'*');
+      },{once:true});
+      frame.srcdoc=root.Render.pageHtml(root.Store.state,{preview:true});
+      previous.replaceWith(frame);
+    },
+
+    trigger(id,event,value) {
+      if (!this.open) this.toggle(true);
+      else if (previewTimer) this.now();
+      const frame=document.getElementById('previewFrame');
+      const send=()=>{
+        if (this.open && frame.isConnected) frame.contentWindow.postMessage({kind:'jimu:trigger',id,event,value},'*');
+      };
+      if (frame.dataset.jimuReady==='yes') send();
+      else frame.addEventListener('load',send,{once:true});
     }
   };
 

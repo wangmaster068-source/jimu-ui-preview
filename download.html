@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <title>下载积木 UI · Windows 试用版</title>
 <link rel="icon" type="image/svg+xml" href="assets/brand.svg">
-<link rel="stylesheet" href="assets/css/tokens.css?v=1.11.0">
+<link rel="stylesheet" href="assets/css/tokens.css?v=1.12.0">
 <style>
 * { box-sizing:border-box; }
 body { margin:0; background:var(--surface); color:var(--ink-900); font:16px/1.7 var(--font); }
@@ -57,6 +57,11 @@ article a { display:inline-block; margin-top:8px; }
   .details { padding-top:24px; gap:20px; }
 }
 @media (max-width:360px) { .actions { grid-template-columns:1fr; } }
+#share { display:inline-flex; align-items:center; gap:6px; padding:8px 0; margin-top:5px; font:500 14px var(--font); background:none; border:none; color:var(--blue-600); cursor:pointer; }
+#share:hover { color:var(--blue-700); text-decoration:underline; text-underline-offset:4px; }
+#share:focus-visible { outline:2px solid var(--blue-400); outline-offset:2px; }
+#shareURL { width:100%; background:var(--bg); color:var(--ink-700); padding:9px; border-radius:8px; border:1px solid var(--line-strong); font:13px var(--mono); }
+[hidden] { display:none!important; }
 </style>
 </head>
 <body>
@@ -64,40 +69,66 @@ article a { display:inline-block; margin-top:8px; }
   <a class="brand" href="./"><img src="assets/brand.svg" width="36" height="36" alt="">积木 UI</a>
   <nav aria-label="相关页面">
     <a href="resources.html">资源库</a>
-    <a href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/tag/v1.11.0">发布记录 ↗</a>
+    <a href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/tag/v1.12.0">发布记录 ↗</a>
   </nav>
 </header>
 <main>
   <section class="hero" aria-labelledby="title">
     <div class="copy">
-      <div class="version">Windows 试用版 · v1.11.0</div>
+      <div class="version">Windows 试用版 · v1.12.0</div>
       <h1 id="title">积木 UI 桌面版</h1>
-      <p>在画板上拖放组件，切换双栏查看页面结构。桌面版还可以连接本机模型和自定义 API，在画板旁用对话调整排版。</p>
+      <p>在构图终端连接按钮、表单和页面模块。导出 HTML 或解压 ZIP，就能在浏览器中使用交互功能。桌面版还支持本机模型和 AI 排版。</p>
       <div class="actions">
-        <a id="download" href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/download/v1.11.0/JimuUI-Local-Setup.exe">
+        <a id="download" href="https://github.com/wangmaster068-source/jimu-ui-preview/releases/download/v1.12.0/JimuUI-Local-Setup.exe">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
           下载 Windows 安装包
         </a>
         <a href="./">在线试用</a>
       </div>
-      <small>Windows x64 · 3.33 MiB · 需要 WebView2 运行时</small>
+      <small>Windows x64 · 3.35 MiB · 需要 WebView2 运行时</small>
+      <button id="share" type="button" hidden>
+        <svg width="16" height="16" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M16 8V6a3 3 0 0 0-3-3H6a3 3 0 0 0-3 3v7a3 3 0 0 0 3 3h2"/></svg>
+        <span aria-live="polite">复制分享链接</span>
+      </button>
+      <input id="shareURL" aria-label="下载页分享链接" value="https://wangmaster068-source.github.io/jimu-ui-preview/download.html" readonly hidden>
     </div>
-    <a class="preview" href="assets/workbench-preview.png?v=1.11.0" target="_blank" rel="noopener" title="查看大图">
-      <img src="assets/workbench-preview.png?v=1.11.0" width="1440" height="1000" alt="放大查看工作台截图，左侧为开源组件，中间是图板，右侧为设计工具">
+    <a class="preview" href="assets/workbench-preview.png?v=1.12.0" target="_blank" rel="noopener" title="查看大图">
+      <img src="assets/workbench-preview.png?v=1.12.0" width="1440" height="1000" alt="放大查看积木 UI 工作台的功能连线、画板与构图终端">
     </a>
   </section>
   <section class="details" aria-label="安装与使用说明">
     <article>
       <h2>在另一台设备继续编辑</h2>
       <p>网页版草稿保存在当前浏览器。换设备或转到桌面版前，请在“文件”菜单选择“另存工程 JSON”，然后在新设备上选择“打开工程文件”。</p>
-      <a href="./">进入网页版工作台 →</a>
+      <a href="demo.html" target="_blank" rel="noopener">体验导出的交互示例 →</a>
     </article>
     <article>
       <h2>核对安装包</h2>
       <p>试用版尚未进行数字签名。安装前请核对下载来源和 SHA-256 校验值。</p>
-      <code>cf5a19062858eb64a84ea4d2a766d6b21f4e5f68996bc875525a635cc9fc0604</code>
+      <code>9226a038ec6e54ebbff09ba5e3911d37337dcfc9cbc5481b56549914115b4e31</code>
     </article>
   </section>
 </main>
+<script>
+  const share=document.getElementById('share');
+  const url=document.getElementById('shareURL');
+  const label=share.querySelector('span');
+  let timer;
+  share.hidden=false;
+  share.addEventListener('click',async()=>{
+    clearTimeout(timer);
+    try {
+      await navigator.clipboard.writeText(url.value);
+      label.textContent='已复制下载页链接';
+      url.hidden=true;
+      timer=setTimeout(()=>label.textContent='复制分享链接',3000);
+    } catch {
+      url.hidden=false;
+      url.focus();
+      url.select();
+      label.textContent='已选中链接，请复制';
+    }
+  });
+</script>
 </body>
 </html>

@@ -10,6 +10,7 @@
   let el = null;
 
   const ICON = {
+    terminal: '<rect x="2" y="3" width="16" height="14" rx="2.5"/><path d="m5 7 3 3-3 3M10 13h5"/>',
     edit: '<path d="M4 16l.6-3 8.2-8.2a1.7 1.7 0 0 1 2.4 0l.1.1a1.7 1.7 0 0 1 0 2.4L7 15.5 4 16z"/><path d="M11.4 5.9l2.6 2.6"/>',
     panels: '<rect x="3.5" y="4" width="13" height="12" rx="2"/><path d="M8 4v12M8 9.5h8.5"/>',
     copy: '<rect x="6.5" y="6.5" width="9.5" height="9.5" rx="1.6"/><path d="M4 13.2V5.6A1.6 1.6 0 0 1 5.6 4h7.6"/>',
@@ -114,6 +115,7 @@
     open(x, y, [
       { header: def.label, sub: catName(node.type) },
       ...(!def.styleSource ? [
+        {label:'功能连接与终端',icon:'terminal',run:()=>root.JimuTerminal.open(id)},
         ...(node.type === 'page' ? [] : [{
           label:node.params.studioLayout?.free === false ? '切换为自由摆放' : '加入容器排版',
           icon:'fit',run:()=>root.StudioLayout.patch(node,{free:node.params.studioLayout?.free === false})
@@ -135,7 +137,7 @@
         run: () => st.duplicateSelection()
       },
       {
-        label: '断开全部连线', icon: 'cut', disabled: !hasEdges,
+        label: '断开结构与样式', icon: 'cut', disabled: !hasEdges,
         run: () => st.detach(id)
       },
       { sep: true },

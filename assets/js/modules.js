@@ -285,7 +285,7 @@
     ],
     defaults: { title: '留下联系方式', desc: '我们会在一个工作日内回复。', submit: '提交', layout: 'col', note: '' },
     chips: p => [p.layout === 'row' ? '横向字段' : '纵向字段', p.submit],
-    render: (p, ctx, children) => '<form class="pv-form" onsubmit="return false"><h3 class="pv-form-title">' +
+    render: (p, ctx, children) => '<form class="pv-form"><h3 class="pv-form-title">' +
       esc(p.title) + '</h3>' +
       (p.desc ? '<p class="pv-form-desc">' + esc(p.desc) + '</p>' : '') +
       '<div class="pv-form-fields' + (p.layout === 'row' ? ' is-row' : '') + '">' + children + '</div>' +
@@ -299,6 +299,7 @@
     ports: { in: IN(), out: [] },
     fields: [
       { k: 'label', label: '字段名', type: 'text' },
+      { k: 'fieldName', label: '提交字段名', type: 'text', placeholder: '留空沿用文案' },
       { k: 'placeholder', label: '占位提示', type: 'text' },
       { k: 'type', label: '输入类型', type: 'select', options: [['text', '文本'], ['email', '邮箱'], ['password', '密码'], ['tel', '电话'], ['number', '数字']] },
       { k: 'required', label: '必填', type: 'toggle' },
@@ -308,7 +309,8 @@
     chips: p => [p.type, p.required ? '必填' : '选填'],
     render: p => '<label class="pv-field"><span class="pv-label">' + esc(p.label) +
       (p.required ? '<i class="pv-req">*</i>' : '') + '</span><input class="pv-input" type="' +
-      esc(p.type) + '" placeholder="' + esc(p.placeholder) + '">' +
+      esc(p.type) + '" name="' + esc(p.fieldName || p.label) + '" placeholder="' + esc(p.placeholder) + '"' +
+      (p.required ? ' required' : '') + '>' +
       (p.hint ? '<span class="pv-hint">' + esc(p.hint) + '</span>' : '') + '</label>'
   });
 
@@ -318,13 +320,14 @@
     ports: { in: IN(), out: [] },
     fields: [
       { k: 'label', label: '字段名', type: 'text' },
+      { k: 'fieldName', label: '提交字段名', type: 'text', placeholder: '留空沿用文案' },
       { k: 'options', label: '选项', type: 'text', placeholder: '选项一, 选项二' },
       { k: 'hint', label: '辅助说明', type: 'text' }
     ],
     defaults: { label: '需求类型', options: '官网, 小程序, 后台系统', hint: '' },
     chips: p => [String(p.options || '').split(/[,，]/).length + ' 个选项'],
     render: p => '<label class="pv-field"><span class="pv-label">' + esc(p.label) +
-      '</span><select class="pv-input pv-select"><option value="">请选择</option>' +
+      '</span><select class="pv-input pv-select" name="' + esc(p.fieldName || p.label) + '"><option value="">请选择</option>' +
       list(p.options).map(o => '<option>' + esc(o) + '</option>').join('') + '</select>' +
       (p.hint ? '<span class="pv-hint">' + esc(p.hint) + '</span>' : '') + '</label>'
   });
@@ -335,14 +338,16 @@
     ports: { in: IN(), out: [] },
     fields: [
       { k: 'label', label: '开关文案', type: 'text' },
+      { k: 'fieldName', label: '提交字段名', type: 'text', placeholder: '留空沿用文案' },
       { k: 'desc', label: '说明', type: 'text' },
       { k: 'on', label: '默认开启', type: 'toggle' }
     ],
     defaults: { label: '接收产品更新', desc: '每月最多一封，随时可退订。', on: true },
     chips: p => [p.on ? '默认开' : '默认关'],
-    render: p => '<div class="pv-switch-row"><div><span class="pv-label">' + esc(p.label) + '</span>' +
-      (p.desc ? '<span class="pv-hint">' + esc(p.desc) + '</span>' : '') + '</div>' +
-      '<span class="pv-toggle' + (p.on ? ' is-on' : '') + '"></span></div>'
+    render: p => '<label class="pv-switch-row"><span><span class="pv-label">' + esc(p.label) + '</span>' +
+      (p.desc ? '<span class="pv-hint">' + esc(p.desc) + '</span>' : '') + '</span>' +
+      '<input type="checkbox" class="pv-switch-control" role="switch" name="' + esc(p.fieldName || p.label) + '"' +
+      (p.on ? ' checked' : '') + '><span class="pv-toggle" aria-hidden="true"></span></label>'
   });
 
   /* ============================================================

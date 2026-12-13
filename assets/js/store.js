@@ -1,6 +1,6 @@
 /* ============================================================
    积木 UI · 文档仓库
-   文档 = { version, meta, theme, view, nodes[], edges[] }
+   文档 = { version, meta, theme, view, nodes[], edges[], bindings[] }
    node  = { id, type, x, y, params }
    edge  = { id, kind:'mount'|'style', from:{node,port}, to:{node,port} }
    ============================================================ */
@@ -59,6 +59,7 @@
         n.y = Number(n.y) || 0;
       });
       const ids = new Set(doc.nodes.map(n => n.id));
+      doc.bindings = Array.isArray(doc.bindings) ? doc.bindings.filter(root.JimuLogic.structure) : [];
       const seen = new Set();
       doc.edges = doc.edges.filter(e => {
         if (!e || !e.from || !e.to) return false;
@@ -217,6 +218,7 @@
       if (!set.size) return;
       this.commit(() => {
         this.state.nodes = this.state.nodes.filter(n => !set.has(n.id));
+        this.state.bindings = this.state.bindings.filter(b => !set.has(b.source) && !set.has(b.target));
         this.state.edges = this.state.edges.filter(e => !set.has(e.from.node) && !set.has(e.to.node));
       });
       this.selection = this.selection.filter(id => !set.has(id));
@@ -251,6 +253,16 @@
       this.commit(() => {
         this.state.nodes = this.state.nodes.concat(copies);
         this.state.edges = this.state.edges.concat(innerEdges);
+        // 同时复制触发端和目标时改连副本。外部引用仍然指向原模块。
+        const copiesOfBindings = this.state.bindings.filter(b=>map.has(b.source)).map(b=>{
+          const next={...b,id:root.JimuLogic.newId(),source:map.get(b.source).id};
+          if (b.target && map.has(b.target)) next.target=map.get(b.target).id;
+          if (['text','notice','copy'].includes(b.action) && b.value) {
+            next.value=b.value.replace(/\{\{\s*([\w.:-]+)\s*\}\}/g,(all,key)=>map.has(key)?'{{'+map.get(key).id+'}}':all);
+          }
+          return next;
+        });
+        this.state.bindings.push(...copiesOfBindings);
         const page = this.state.nodes.find(n => n.type === 'page');
         for (const copy of copies) {
           if (page && copy.params.studioLayout?.placed && !innerEdges.some(edge => edge.to.node === copy.id && edge.to.port === 'in')) {
@@ -259,6 +271,19 @@
         }
       });
       this.select(copies.map(n => n.id));
+    },
+
+    setBindings(list) {
+      root.JimuLogic.verifyImport(list);
+      this.commit(()=>{ this.state.bindings=list; }, 'bindings');
+    },
+
+    // 给游离的模块树补一条到当前页面的结构连线，不改变已有父子关系。
+    attachToPage(id) {
+      const graph=root.JimuLogic.graph(this.state);
+      const top=graph.rootOf(id);
+      if (!graph.page || !root.JimuLogic.isModule(top) || top.type==='page' || graph.parents.has(top.id)) return false;
+      return this.connect({node:graph.page.id,port:'out'},{node:top.id,port:'in'},'mount');
     },
 
     connect(from, to, kind) {
@@ -406,7 +431,7 @@
       return JSON.stringify({
         app: 'modui', version: 1, exportedAt: new Date().toISOString(),
         meta: root.StudioMedia.exportMeta(this.state.meta), theme: this.state.theme,
-        nodes: this.state.nodes, edges: this.state.edges
+        nodes: this.state.nodes, edges: this.state.edges, bindings: this.state.bindings
       }, null, 2);
     },
 
@@ -423,6 +448,7 @@
             !e || !safeId(e.id) || !safeId(e.from?.node) || !safeId(e.to?.node) || !safeId(e.from?.port) || !safeId(e.to?.port))))) {
         throw new Error('节点或连线无效，当前工程已保留');
       }
+      root.JimuLogic.verifyImport(doc.bindings);
       this.replaceDoc(doc, 'import');
     }
   };

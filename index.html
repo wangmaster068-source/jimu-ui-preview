@@ -5,11 +5,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>积木 UI · 模块化界面构建台</title>
-<link rel="stylesheet" href="assets/css/tokens.css?v=1.11.0">
-<link rel="stylesheet" href="assets/css/app.css?v=1.11.0">
+<link rel="stylesheet" href="assets/css/tokens.css?v=1.12.0">
+<link rel="stylesheet" href="assets/css/app.css?v=1.12.0">
 <link rel="stylesheet" href="assets/css/studio.css">
-<link rel="stylesheet" href="assets/css/design-center.css?v=1.11.0">
-<link rel="stylesheet" href="assets/css/workbench.css?v=1.11.0">
+<link rel="stylesheet" href="assets/css/design-center.css?v=1.12.0">
+<link rel="stylesheet" href="assets/css/workbench.css?v=1.12.0">
+<link rel="stylesheet" href="assets/css/terminal.css?v=1.12.0">
 <link rel="icon" href="assets/brand.svg" type="image/svg+xml">
 </head>
 <body>
@@ -99,7 +100,9 @@
       <div class="stage-main">
 
         <section aria-label="页面构图" class="pane pane-graph" id="paneGraph">
-          <div class="pane-tag" data-symbol="graph">页面构图<span class="graph-stats"><b id="statusNodes">0</b> 节点<span></span><b id="statusEdges">0</b> 连线</span></div>
+          <div class="pane-tag" data-symbol="graph"><span class="pane-graph-title">页面构图</span><span class="graph-stats"><b id="statusNodes">0</b> 节点<span></span><b id="statusEdges">0</b> 连线</span>
+            <button id="toggleTerminal" class="terminal-toggle" data-symbol="terminal" data-size="17" aria-label="构图终端" aria-controls="logicDock" aria-expanded="false" title="功能连接、模块代码与终端（Ctrl + 反引号）">终端<span id="terminalBadge" hidden></span></button>
+          </div>
           <div class="canvas-wrap" id="canvasWrap">
           <div class="canvas" id="canvas">
             <div class="world" id="world">
@@ -208,11 +211,77 @@
           </div>
           <div class="preview-stage">
             <div class="preview-frame" id="previewStage">
-              <iframe id="previewFrame" title="页面预览"></iframe>
+              <iframe sandbox="allow-scripts allow-forms" id="previewFrame" title="页面预览"></iframe>
             </div>
           </div>
         </aside>
       </div>
+
+      <section class="logic-dock" id="logicDock" aria-label="构图终端" hidden>
+        <div id="logicResize" class="logic-resize" role="separator" aria-label="调整终端高度" aria-orientation="horizontal" tabindex="0" title="拖动调整高度，双击还原"></div>
+        <div class="logic-head">
+          <div class="logic-tabs" role="tablist" aria-label="功能开发">
+            <button type="button" data-logic-tab="links" role="tab" aria-selected="true" aria-controls="logicLinks" data-symbol="link" data-size="16">功能连接<span class="logic-count" id="logicCount">0</span></button>
+            <button type="button" data-logic-tab="code" role="tab" aria-selected="false" aria-controls="logicCode" data-symbol="code" data-size="16">模块代码</button>
+            <button type="button" data-logic-tab="console" role="tab" aria-selected="false" aria-controls="logicConsole" data-symbol="terminal" data-size="16">终端<span id="logicUnread" hidden></span></button>
+          </div>
+          <div class="logic-tools">
+            <button id="logicCheck" data-symbol="check" data-size="16" title="检查所有连接" aria-label="检查所有连接"><span>检查</span></button>
+            <button id="logicRun" data-symbol="preview" data-size="15" title="在预览中试运行当前事件" aria-label="试运行"><span>试运行</span></button>
+            <button id="logicClose" data-symbol="close" aria-label="关闭终端" title="关闭终端"></button>
+          </div>
+        </div>
+        <div id="logicLinks" class="logic-links" role="tabpanel">
+          <aside class="logic-nav">
+            <div class="logic-list-head"><strong>页面交互</strong><button id="logicNew" title="添加功能连接" data-symbol="plus" data-size="15">新建</button></div>
+            <div id="logicList" class="logic-list" aria-label="已配置的功能连接"></div>
+          </aside>
+          <form id="logicForm" class="logic-form" autocomplete="off">
+            <div class="logic-fields">
+              <label><span>触发模块</span><select id="logicSource"></select></label>
+              <label><span>触发事件</span><select id="logicEvent"></select></label>
+              <label><span>执行动作</span><select id="logicAction"></select></label>
+              <label id="logicTargetField"><span id="logicTargetLabel">目标模块</span><select id="logicTarget"></select></label>
+              <label id="logicValueField" hidden><span id="logicValueLabel">参数</span><input id="logicValue" maxlength="4000" spellcheck="false"></label>
+              <label id="logicPathField" hidden><span>返回字段（可选）</span><input id="logicPath" placeholder="data.title" maxlength="160" spellcheck="false"></label>
+              <label id="logicWhenField" hidden><span>值等于（留空不限）</span><input id="logicWhen" maxlength="160" placeholder="true / false 或文字"></label>
+              <label id="logicNewTabField" class="logic-checkbox" hidden><input id="logicNewTab" type="checkbox">在新标签页打开</label>
+            </div>
+            <div class="logic-info"><span id="logicHint" role="status"></span><button id="logicAttach" type="button" hidden>接入页面</button></div>
+            <div class="logic-controls">
+              <button type="button" id="logicDelete" class="logic-danger" title="删除连接，可撤销">删除</button>
+              <button type="button" id="logicPause">停用</button>
+              <button type="button" id="logicCondition" aria-pressed="false">添加条件</button>
+              <button type="submit" id="logicSave" class="logic-primary">保存连接</button>
+            </div>
+          </form>
+        </div>
+        <div id="logicCode" class="logic-code" role="tabpanel" hidden>
+          <div class="logic-code-bar">
+            <select id="logicCodeSource" aria-label="代码所属模块"></select>
+            <span class="code-kind">actions.js</span>
+            <button id="logicInsert">插入示例</button>
+            <button id="logicCopy">复制</button>
+            <button id="logicApply" class="logic-primary">应用代码</button>
+          </div>
+          <textarea id="logicScript" aria-label="模块功能代码" autocomplete="off" spellcheck="false" autocapitalize="off" wrap="off" placeholder="// 使用「插入示例」添加当前模块的事件代码"></textarea>
+          <div id="logicCodeHint" role="status"></div>
+        </div>
+        <div id="logicConsole" class="logic-console" role="tabpanel" hidden>
+          <div class="logic-shortcuts">
+            <button type="button" data-cmd="help">帮助</button><button type="button" data-cmd="ls">模块列表</button>
+            <button type="button" data-cmd="links">连接列表</button><button type="button" data-cmd="check">检查连接</button>
+            <button type="button" data-cmd="clear">清屏</button>
+          </div>
+          <div id="logicOutput" role="log" aria-label="运行日志" aria-live="polite"></div>
+        </div>
+        <form id="logicPrompt" autocomplete="off">
+          <span class="prompt-symbol" aria-hidden="true" data-symbol="terminal" data-size="17"></span>
+          <span class="prompt-context" id="logicPromptId">jimu</span>
+          <input id="logicCommand" aria-label="输入终端命令" placeholder="输入 help 查看命令" spellcheck="false" autocapitalize="off" maxlength="4096">
+          <button type="submit" title="执行命令" aria-label="执行命令" data-symbol="return" data-size="16"></button>
+        </form>
+      </section>
 
       <!-- 同级副界面 -->
       <section class="subface" id="subface" hidden></section>
@@ -229,6 +298,7 @@
     <div class="left">
       <span class="edge-key">结构连接</span>
       <span class="edge-key style-key">样式令牌</span>
+      <span class="edge-key logic-key">功能连接</span>
       <span class="board-key">图板编辑</span>
     </div>
     <div class="right">
@@ -248,12 +318,13 @@
     <div class="modal-head">
       <div>
         <h3>导出</h3>
-        <p>一份设计，九种格式 · 点卡片直接下载</p>
+        <p>可交互网页请选择 HTML 单页或 ZIP 交付包</p>
       </div>
       <button class="btn btn-icon btn-outline" data-exp-close aria-label="关闭">
         <svg viewBox="0 0 20 20" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg>
       </button>
     </div>
+    <button type="button" id="expBindings" class="exp-bindings" hidden></button>
     <div class="modal-opts">
       <div class="opt">
         <span>图像倍率</span>
@@ -280,8 +351,8 @@
   </div>
 </div>
 
-<script src="assets/js/workbench-icons.js?v=1.11.0"></script>
-<script src="assets/js/modules.js?v=1.11.0"></script>
+<script src="assets/js/workbench-icons.js?v=1.12.0"></script>
+<script src="assets/js/modules.js?v=1.12.0"></script>
 <script src="assets/js/open-source-assets.js"></script>
 <script src="assets/js/open-source-components.js"></script>
 <script src="assets/js/galaxy-data.js"></script>
@@ -294,18 +365,20 @@
 <script src="assets/js/studio-media.js"></script>
 <script src="assets/js/motion-data.js"></script>
 <script src="assets/js/studio-motion.js"></script>
-<script src="assets/js/render.js?v=1.11.0"></script>
-<script src="assets/js/samples.js?v=1.11.0"></script>
-<script src="assets/js/store.js"></script>
-<script src="assets/js/canvas.js?v=1.11.0"></script>
-<script src="assets/js/panels.js?v=1.11.0"></script>
-<script src="assets/js/menu.js"></script>
-<script src="assets/js/export.js?v=1.11.0"></script>
-<script src="assets/js/board.js?v=1.11.0"></script>
-<script src="assets/js/workspace.js?v=1.11.0"></script>
+<script src="assets/js/action-runtime.js?v=1.12.0"></script>
+<script src="assets/js/logic.js?v=1.12.0"></script>
+<script src="assets/js/render.js?v=1.12.0"></script>
+<script src="assets/js/samples.js?v=1.12.0"></script>
+<script src="assets/js/store.js?v=1.12.0"></script>
+<script src="assets/js/canvas.js?v=1.12.0"></script>
+<script src="assets/js/panels.js?v=1.12.0"></script>
+<script src="assets/js/menu.js?v=1.12.0"></script>
+<script src="assets/js/export.js?v=1.12.0"></script>
+<script src="assets/js/board.js?v=1.12.0"></script>
+<script src="assets/js/workspace.js?v=1.12.0"></script>
 <script src="assets/js/wheel-pages.js"></script>
-<script src="assets/js/open-shelf.js?v=1.11.0"></script>
-<script src="assets/js/studio-tools.js?v=1.11.0"></script>
+<script src="assets/js/open-shelf.js?v=1.12.0"></script>
+<script src="assets/js/studio-tools.js?v=1.12.0"></script>
 <dialog id="localSettings" aria-labelledby="settingsTitle">
   <form>
     <h2 id="settingsTitle">本机设置</h2>
@@ -330,7 +403,8 @@
 <script src="assets/js/templates.js"></script>
 
 <script src="assets/js/design-center.js"></script>
-<script src="assets/js/app.js?v=1.11.0"></script>
+<script src="assets/js/terminal.js?v=1.12.0"></script>
+<script src="assets/js/app.js?v=1.12.0"></script>
 </body>
 </html>
 

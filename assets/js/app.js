@@ -120,6 +120,14 @@
     const modal = document.getElementById('exportModal');
     if (!modal) return;
     ensureExportGrid();
+    const summary=document.getElementById('expBindings');
+    const report=root.JimuLogic.report(Store.state);
+    summary.hidden=!Store.state.bindings.length;
+    summary.dataset.broken=String(Boolean(report.errors.length));
+    summary.textContent=report.errors.length ?
+      report.errors.length+' 条功能连接需要修复，点击定位 →' :
+      report.active.length+' 条功能连接将写入网页'+(report.paused.length?' · 已停用 '+report.paused.length+' 条':'')+'　查看连接 →';
+    summary.onclick=()=>{ closeExportDialog(); root.JimuTerminal.open(null,report.errors[0]?.binding.id); };
     modal.hidden = false;
   }
 
@@ -278,7 +286,12 @@
         act('save');
         return;
       }
-      if (typing) return;
+      if (meta && e.code==='Backquote' && document.getElementById('exportModal').hidden) {
+        e.preventDefault();
+        root.JimuTerminal.toggle(true);
+        return;
+      }
+      if (typing || e.target.closest('#logicDock')) return;
 
       if (e.key === 'Delete' || e.key === 'Backspace') {
         if (root.Canvas.deleteSelection()) e.preventDefault();
@@ -311,6 +324,7 @@
     initSplitter();
     root.Board.init();
     root.Workspace.init();
+    root.JimuTerminal.init();
     const params = new URLSearchParams(location.search);
     if (params.has('insert') && root.UI.get(params.get('insert'))?.openSource) {
       root.Board.placeOpenComponent(params.get('insert'), params.get('variant'));

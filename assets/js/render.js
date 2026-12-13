@@ -123,6 +123,7 @@
 
     if(root.StudioLayout)out=root.StudioLayout.sized(out,node);
     if(root.StudioMotion)out=root.StudioMotion.mark(out,node);
+    if(opts.interactive && out)out=root.JimuLogic.mark(out,node);
     // 图板模式：给每个积木打上真实块级标记（display:contents 不影响布局）
     if (opts && opts.blocks && out) {
       out = '<div class="pv-block" data-bid="' + node.id + '" data-type="' + node.type +
@@ -160,7 +161,7 @@
       // 没有页面节点时，把游离的顶层模块兜底排成一页，方便随时预览
       const hasParent = new Set();
       (state.edges || []).forEach(e => {
-        if (e && e.to && idx.byId.has(e.to.node)) hasParent.add(e.to.node);
+        if (e?.to?.port==='in' && idx.byId.has(e.to.node)) hasParent.add(e.to.node);
       });
       const roots = (state.nodes || [])
         .filter(n => !hasParent.has(n.id) && n.type !== 'page' && !(UI.get(n.type) || {}).styleSource)
@@ -344,8 +345,17 @@
     '.pv-toggle{width:36px;height:20px;border-radius:999px;background:#DFE7F1;position:relative;flex:0 0 auto;display:inline-block}',
     '.pv-toggle::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;',
     'background:#fff;transition:transform .16s ease;box-shadow:0 1px 2px rgba(0,0,0,.2)}',
-    '.pv-toggle.is-on{background:var(--accent)}',
-    '.pv-toggle.is-on::after{transform:translateX(16px)}',
+    '.pv-switch-row{position:relative;cursor:pointer}.pv-switch-control{position:absolute;width:1px;height:1px;clip-path:inset(50%)}',
+    '.pv-switch-control:focus-visible + .pv-toggle{outline:2px solid var(--accent);outline-offset:3px}',
+    '.pv-switch-control:checked + .pv-toggle{background:var(--accent)}',
+    '[data-jimu-id][hidden],.jimu-status[hidden]{display:none!important}',
+    '[data-jimu-id]{scroll-margin-block-start:84px}[data-jimu-click]{cursor:pointer}',
+    '[data-jimu-click]:focus-visible{outline:2px solid var(--accent);outline-offset:4px}',
+    '[data-jimu-id][aria-busy=true]{cursor:progress;opacity:.72}',
+    '.jimu-status{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#242537;color:white;',
+    'font:14px/1.55 system-ui,sans-serif;padding:11px 19px;border-radius:11px;max-width:min(520px,90vw);',
+    'overflow-wrap:anywhere;z-index:2147483647;box-shadow:0 6px 24px #0002}.jimu-status[data-error=true]{background:#a72e47}',
+    '.pv-switch-control:checked + .pv-toggle::after{transform:translateX(16px)}',
     /* 页脚 */
     '.pv-footer{display:flex;flex-direction:column;gap:14px;padding:24px 4px 8px;border-top:1px solid var(--line)}',
     '.pv-footer-main{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}',
@@ -397,22 +407,26 @@
     return BASE_CSS + '\n'+STUDIO_CSS+ '\n'+ (ids.length?root.StudioFonts.cssFor(ids):'')+'\n/* '+notice+' */'+(root.StudioMotion?.css(state,board)||'');
   }
   const STUDIO_CSS='.studio-size{box-sizing:border-box;position:relative}.studio-size> :first-child{max-width:100%}.studio-size[style*="height:"]>:first-child{min-height:100%}.studio-scene{position:relative;isolation:isolate;overflow:clip;min-height:320px}.studio-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}.studio-bg img,.studio-bg video{width:100%;height:100%;display:block}.studio-bg.bg-wash,.studio-bg.bg-drift:empty,.studio-bg.bg-pulse:empty{background:linear-gradient(120deg,#c1d6ed,#c6ead8,#ded0ef);background-size:220% 220%}.studio-bg.bg-wash:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,#8ebbe155,transparent,#a399df77);background-size:220% 220%}@media(prefers-reduced-motion:no-preference){.bg-drift{animation:studioDrift var(--bg-period) ease-in-out infinite alternate}.bg-pulse{animation:studioPulse var(--bg-period) ease-in-out infinite alternate}.bg-wash,.bg-wash:after{animation:studioWash var(--bg-period) ease-in-out infinite alternate}}@keyframes studioDrift{from{transform:scale(1.14) translateX(-3%)}to{transform:scale(1.14) translateX(3%)}}@keyframes studioPulse{to{transform:scale(1.12)}}@keyframes studioWash{to{background-position:100% 100%}}';
-  function pageHtml(state) {
-    const built = build(state);
+  function pageHtml(state, options={}) {
+    const built = build(state, {interactive:!options.static});
+    const tags = options.static ? '' : options.package
+      ? '\n<script src="assets/actions.js"></script>\n<script src="assets/custom.js"></script>'
+      : '\n<script>\n' + root.JimuLogic.script(state,!!options.preview) + '</script>';
     const title = (state.meta && state.meta.title) || '积木 UI 页面';
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="utf-8">\n' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      (options.preview ? '<meta http-equiv="Content-Security-Policy" content="connect-src \'none\'; form-action \'none\'; base-uri \'none\'">\n' : '') +
       '<title>' + esc(title) + '</title>\n<style>\n' + cssFor(state) + '\n</style>\n</head>\n' +
       '<body style="background:' + built.pageBg + ';' + cssVars(built.base) + '">\n' +
       (built.html || '<div class="pv-page"><p style="color:#5D7896">还没有内容，回到画布拖入模块。</p></div>') +
-      '\n</body>\n</html>';
+      tags + '\n</body>\n</html>';
   }
 
   function nodeSnippet(state, node) {
     const def = UI.get(node.type);
     if (!def) return '';
     const st = styleOf(state, node);
-    const html = def.render(node.params || {}, st, '');
+    const html = def.render(node.params || {}, st, '', node.id);
     return html || '（该模块只输出样式令牌，不产生 HTML）';
   }
 
